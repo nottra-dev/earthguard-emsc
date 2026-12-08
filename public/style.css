@@ -29,11 +29,11 @@ header{background:var(--header);color:#fff}
 h1{margin:0;font-size:var(--fs-lg);line-height:1.02;letter-spacing:-.055em}
 .intro p{margin:10px 0 0}
 .method-link{font-size:14px}
-.feed{border-inline-start:3px solid var(--accent);padding-inline-start:12px}
+.feed{min-width:0;border-inline-start:3px solid var(--accent);padding-inline-start:12px}
 .feed p{margin:3px 0 7px;color:var(--muted);font-size:14px}
 .feed p[data-state=cached],.feed p[data-state=stale],.feed p[data-state=unavailable]{color:var(--waink);background:var(--warn);padding:4px}
 .feed label{display:block;font-size:14px}
-.feed select{max-width:240px}
+.feed select{max-width:240px;width:100%}
 #source-name{display:block;margin-top:4px}
 #partial{font-size:13px}
 .notice{margin:0 auto;max-width:1360px;padding:10px clamp(16px,4vw,52px);background:var(--info);border-block:1px solid var(--line);display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:14px}

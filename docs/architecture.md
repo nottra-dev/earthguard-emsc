@@ -78,7 +78,7 @@ Nessun dato personale viene inviato a un server. Le richieste ai cataloghi parto
 - Formatter `Intl` memorizzati per lingua, fuso e cifre; senza cache venivano ricreati per ogni riga e per ogni punto della mappa.
 - Service worker registrato dopo il caricamento della pagina, non necessario al primo rendering.
 - Budget misurato: 53.7 KiB di JavaScript gzip per la shell iniziale e 3.4 KiB di CSS gzip.
-- Lighthouse mobile: home 100/100/100/100 (Performance/Accessibility/Best Practices/SEO), metodologia 100/100/100/100. Home: LCP 0.8 s, CLS 0, TBT 80 ms. Metodologia: LCP 1.7 s, CLS 0, TBT 0 ms. Dettagli e data delle misure sono in [release-r1.md](release-r1.md).
+- Lighthouse mobile: home 96/100/100/100 (Performance/Accessibility/Best Practices/SEO), metodologia 100/100/100/100. Home: LCP 0.8 s, CLS 0, TBT 210 ms. Metodologia: LCP 1.7 s, CLS 0, TBT 0 ms. Il punteggio Performance varia tra le esecuzioni; l'ultima misura è 96. Dettagli e data delle misure sono in [release-r1.md](release-r1.md).
 
 ## Test
 

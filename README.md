@@ -149,11 +149,11 @@ Misure eseguite il 2026-12-08 su Windows con Node 24.22.1 ed Edge headless.
 | `npm run check:links` | 78 riferimenti locali, 0 rotti. |
 | `npm run audit:contrast` | Tutti i rapporti passano; testo minimo 5.54:1, bordi UI minimi 3.04:1. |
 | `npm run audit:a11y` | 0 violazioni WCAG A/AA su home e metodologia. |
-| Lighthouse mobile | Home 100/100/100/100; metodologia 100/100/100/100. |
-| Metriche home | LCP 0.8 s, CLS 0, TBT 80 ms. |
+| Lighthouse mobile | Home 96/100/100/100; metodologia 100/100/100/100. |
+| Metriche home | LCP 0.8 s, CLS 0, TBT 210 ms. |
 | Metriche metodologia | LCP 1.7 s, CLS 0, TBT 0 ms. |
 | Budget | 53.7 KiB JavaScript gzip, 3.4 KiB CSS gzip. |
-| Build | 31 file; due esecuzioni con SHA-256 identico `9ae5dced48d07aee3761b60d42925d5d771547e694209fa1b74c97996fc81dd5`. |
+| Build | 31 file; due esecuzioni con SHA-256 identico `6d654a1f699d71cbf5117966ea202b76d0064923657c7a7375dcfb182aa1152c`. |
 | Screenshot | `docs/screenshots/home-360.png`, `docs/screenshots/home-1440.png`. |
 | Live USGS e INGV | PASS con HTTP 200. |
 | Live EMSC | NOT RUN: HTTP 500 dalla fonte, non un pass. |
