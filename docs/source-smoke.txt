@@ -1,0 +1,4 @@
+USGS feed: URLError: <urlopen error Tunnel connection failed: 403 Forbidden>
+USGS catalogo: URLError: <urlopen error Tunnel connection failed: 403 Forbidden>
+INGV: URLError: <urlopen error Tunnel connection failed: 403 Forbidden>
+EMSC: URLError: <urlopen error Tunnel connection failed: 403 Forbidden>

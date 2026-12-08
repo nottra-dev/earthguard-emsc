@@ -1,0 +1,45 @@
+Fresh extraction of EARTHGUARD-USGS-QA-r2.zip
+v24.22.3
+Chromium 156.0.8078.79 built on Debian GNU/Linux 13 (trixie)
+0cb54980e4ed64d1191f6fc9d3c3ea5d16f3728ce5a1f4338e12748ce75bfc86  tests/usgs-e2e.mjs
+PASS NET-01 live check harness reaches a settled app state
+LIVE transport {"error":"net::ERR_TUNNEL_CONNECTION_FAILED"}; app=unavailable
+NOT RUN LIVE-01 real USGS response rendered by local UI: no readable HTTP 200 from local Chromium (net::ERR_TUNNEL_CONNECTION_FAILED); external origin check is separate
+TOTAL passed=1 failed=0 not-run=1
+LIVE exit=2
+PASS UI-01 configured feed requested, parsed and rendered
+PASS UI-02 magnitude, coordinate order/sign, depth and UTC event/revision timestamps
+PASS UI-03 time and magnitude filters change exact results and map
+PASS UI-04 local epicentral distance and radius behavior around nonzero distances
+PASS UI-05 true offline reload shows saved copy, age and reference time, then fresh on reconnect
+PASS UI-06 older online response is labelled delayed, not fresh or offline
+PASS UI-07 HTTP 503 with no cache remains usable and is not reported as no earthquakes
+PASS UI-08 HTTP 429 preserves existing snapshot and disables immediate refresh
+PASS UI-09 malformed JSON preserves existing snapshot
+PASS UI-10 malformed envelope without cache shows unavailable
+PASS UI-11 valid empty catalogue is distinguished from API failure
+PASS UI-12 all-invalid nonempty feed must not overwrite the previous valid snapshot
+PASS UI-13 rejected older response must not label a retained saved snapshot as freshly received
+PASS UI-14 no uncaught JavaScript or interception errors
+TOTAL passed=14 failed=0 not-run=0
+FIXTURE exit=0
+FAIL harness: Cannot start Chromium (ENOENT). Set CHROMIUM to the browser executable path.
+NOT RUN LIVE-01 real USGS response rendered by local UI: harness did not complete
+TOTAL passed=0 failed=1 not-run=1
+MISSING_BROWSER exit=1
+✔ INGV distinguishes empty response, network failure and rate limiting (2.28022ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 167.348665
+PASS desktop: render, markers, no page overflow
+PASS event detail: keyboard focus, source and preliminary status
+PASS translation, theme, magnitude, local radius and storage
+PASS 390px: no page overflow
+PASS service worker activates and controls reload
+PASS offline reload: cached shell and marked saved feed
+PASS no unexpected runtime errors

@@ -1,0 +1,32 @@
+{
+  "name": "earthguard",
+  "version": "1.1.0",
+  "type": "module",
+  "description": "EARTHGUARD - static seismic register with separate USGS, INGV and EMSC catalogues.",
+  "license": "MIT",
+  "author": "Nottra",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "serve": "node tools/serve.mjs",
+    "start": "node tools/serve.mjs",
+    "test": "node tests/verify.mjs",
+    "test:browser": "node tests/verify.mjs --browser",
+    "verify": "node tests/verify.mjs --browser",
+    "e2e": "node tests/app-e2e.mjs",
+    "bench": "node tests/benchmark.mjs",
+    "coverage": "node --test --experimental-test-coverage tests/*.test.mjs",
+    "lint": "node tools/lint.mjs",
+    "check:csp": "node tools/check-csp.mjs",
+    "check:links": "node tools/check-links.mjs",
+    "audit:contrast": "node tools/check-contrast.mjs",
+    "audit:a11y": "node tools/a11y-audit.mjs",
+    "build": "node tools/build.mjs",
+    "ci": "npm run lint && npm run check:csp && npm run check:links && npm test"
+  },
+  "devDependencies": {
+    "axe-core": "^4.14.1",
+    "lighthouse": "^13.7.0"
+  }
+}

@@ -1,0 +1,11 @@
+node_modules/
+dist/
+logs/
+.cloud-attachments/
+.freebuff/
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+*.log

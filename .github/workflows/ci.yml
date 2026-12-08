@@ -1,0 +1,33 @@
+name: ci
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  release-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run check:csp
+      - run: npm run check:links
+      - run: npm run audit:contrast
+      - run: npm run build
+      - run: npm test
+  browser-e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - name: Chromium E2E (preinstalled Google Chrome)
+        run: CHROMIUM=google-chrome node tests/verify.mjs --browser
+      - name: axe accessibility audit
+        run: CHROMIUM=google-chrome npm run audit:a11y

@@ -1,0 +1,17 @@
+✔ validates the feed envelope (2.087571ms)
+✔ maps lon/lat and distinguishes missing values from zero (0.889639ms)
+✔ excludes invalid coordinates, timestamps and non-earthquakes (0.290533ms)
+✔ keeps newest observation when an original ID is repeated in one feed (0.279292ms)
+✔ refuses external URLs and encodes no unsafe IDs (0.241626ms)
+✔ computes an epicentral distance across the antimeridian (0.181349ms)
+✔ checks local bounds, not coercing blank values to zero (0.264482ms)
+✔ time, magnitude and radius filters preserve unknown unless excluded (6.429893ms)
+✔ clustering preserves all events in viewport, not just their centroid (0.506367ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 104.401284

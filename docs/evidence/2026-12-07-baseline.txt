@@ -1,0 +1,29 @@
+v24.22.3
+Chromium 156.0.8078.79 built on Debian GNU/Linux 13 (trixie)
+Python 3.14.10
+$ node --test tests/domain.test.mjs
+✔ validates the feed envelope (2.17825ms)
+✔ maps lon/lat and distinguishes missing values from zero (1.018972ms)
+✔ excludes invalid coordinates, timestamps and non-earthquakes (0.196116ms)
+✔ keeps newest observation when an original ID is repeated in one feed (0.198604ms)
+✔ refuses external URLs and encodes no unsafe IDs (0.242063ms)
+✔ computes an epicentral distance across the antimeridian (0.168662ms)
+✔ checks local bounds, not coercing blank values to zero (0.246295ms)
+✔ time, magnitude and radius filters preserve unknown unless excluded (22.24301ms)
+✔ clustering preserves all events in viewport, not just their centroid (0.447875ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 278.406435
+$ node tests/browser.mjs
+PASS desktop: render, markers, no page overflow
+PASS event detail: keyboard focus, source and preliminary status
+PASS translation, theme, magnitude, local radius and storage
+PASS 390px: no page overflow
+PASS service worker activates and controls reload
+PASS offline reload: cached shell and marked saved feed
+PASS no unexpected runtime errors

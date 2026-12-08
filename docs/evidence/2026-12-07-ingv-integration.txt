@@ -1,0 +1,48 @@
+# 2026-12-07 INGV integration QA (sandbox, fixture + live trial)
+
+## unit
+✔ INGV distinguishes empty response, network failure and rate limiting (2.159435ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 138.351749
+
+## browser smoke
+PASS desktop: render, markers, no page overflow
+PASS event detail: keyboard focus, source and preliminary status
+PASS translation, theme, magnitude, local radius and storage
+PASS 390px: no page overflow
+PASS service worker activates and controls reload
+PASS offline reload: cached shell and marked saved feed
+PASS no unexpected runtime errors
+
+## usgs e2e fixture
+PASS UI-13 rejected older response must not label a retained saved snapshot as freshly received
+PASS UI-15 acquisition and source identity are verifiable in Italian and English (fixture)
+PASS UI-14 no uncaught JavaScript or interception errors
+TOTAL passed=15 failed=0 not-run=0
+
+## ingv e2e fixture
+PASS IN-01 INGV catalogue requested with the fixed bounded query and rendered separately
+PASS IN-02 INGV attribution: DOI resource link and CC BY 4.0 licence are visible
+PASS IN-03 event sheet: INGV provenance, missing revision state kept unknown, original link
+PASS IN-04 filters and local distance work on INGV records; local coordinates are not sent
+PASS IN-05 HTTP 204 is a valid empty INGV result, distinct from a failure
+PASS IN-06 INGV 503 without a saved copy reports unavailability
+PASS IN-07 INGV 429 keeps the saved copy, marks it saved and throttles refresh
+PASS IN-08 malformed INGV body must not overwrite the saved snapshot
+PASS IN-09 INGV response older than the saved window is rejected, not labelled fresh
+PASS IN-10 offline reload serves the saved INGV copy through the service worker shell
+PASS IN-11 catalogues are independent: separate status, throttle and saved data
+PASS IN-12 no uncaught JavaScript or interception errors
+TOTAL passed=12 failed=0 not-run=0
+
+## ingv live trial (sandbox, expected NOT RUN: tunnel blocked)
+PASS NET-02 live check harness reaches a settled app state
+LIVE transport {"error":"net::ERR_TUNNEL_CONNECTION_FAILED"}; app=unavailable
+NOT RUN LIVE-02 real INGV response rendered by local UI: no readable HTTP 200 from local Chromium (net::ERR_TUNNEL_CONNECTION_FAILED); external origin check is separate
+TOTAL passed=1 failed=0 not-run=1

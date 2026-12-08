@@ -1,0 +1,30 @@
+{
+  "provenance": "USGS Earthquake Hazards Program, ANSS ComCat; two HTTP 200 responses read 2026-12-07. Transcribed subset of source fields, not a raw response. Sources below are contributor codes, not necessarily independent processing chains.",
+  "originURL": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&eventid=ci38457511&includesuperseded=true",
+  "sequenceURL": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&starttime=2019-07-06T03%3A17%3A53&endtime=2019-07-06T03%3A21%3A53&latitude=35.7695&longitude=-117.5993&maxradiuskm=50&limit=20&orderby=time-asc",
+  "sequenceColumns": ["id", "time_ms", "mag", "magType", "lon", "lat", "depth_km"],
+  "sequence": [
+    ["ci38457511",1562383193040,7.1,"mw",-117.5993333,35.7695,8],
+    ["ci37222188",1562383236080,4.33,"mlr",-117.8525,36.0068333,13.93],
+    ["ci37222196",1562383241140,4.81,"mlr",-117.7376667,35.9496667,9.28],
+    ["ci37222204",1562383270050,4.33,"mlr",-117.6601667,35.8306667,5.86],
+    ["ci37260300",1562383279190,4.15,"mlr",-117.5053333,35.5423333,5.6]
+  ],
+  "eventIds": ["ci38457511","us70004bn0","at00pu7alg","pt19187000","iscgem616203758"],
+  "originColumns": ["updateTime_ms", "eventtime", "mag", "magType", "lon", "lat", "depth_km", "evaluation-status"],
+  "ciOriginIdentity": ["origin","ci","ci38457511"],
+  "ciOrigins": [
+    [1562383342060,"2019-07-06T03:19:52.630Z",7.08,"me",-117.6048355,35.7664986,-0.86,"preliminary"],
+    [1562383493240,"2019-07-06T03:19:52.630Z",6.89,"mw",-117.6048355,35.7664986,-0.86,"preliminary"],
+    [1562383620170,"2019-07-06T03:19:52.630Z",6.89,"mw",-117.6048355,35.7664986,-0.86,"reviewed"],
+    [1562384535950,"2019-07-06T03:19:52.630Z",7.1,"mh",-117.6048355,35.7664986,-0.86,"reviewed"],
+    [1562385702060,"2019-07-06T03:19:52.630Z",7.1,"mh",-117.6048355,35.7664986,-0.86,"reviewed"],
+    [1562388082640,"2019-07-06T03:19:52.630Z",7.1,"mh",-117.6047974,35.7664986,17,"reviewed"],
+    [1562472971140,"2019-07-06T03:19:52.820Z",7.1,"mh",-117.6047974,35.7664986,8,"reviewed"],
+    [1562626309940,"2019-07-06T03:19:53.040Z",7.1,"mw",-117.5993333,35.7695,8,"reviewed"],
+    [1563293845185,"2019-07-06T03:19:53.040Z",7.1,"mw",-117.5993333,35.7695,8,"reviewed"],
+    [1662758014120,"2019-07-06T03:19:53.040Z",7.1,"mw",-117.5993333,35.7695,8,"final"]
+  ],
+  "usOriginIdentity": ["origin","us","us70004bn0"],
+  "usOrigin": [1569508223040,"2019-07-06T03:19:53.040Z",7.1,"mww",-117.5993,35.7695,8,"reviewed"]
+}

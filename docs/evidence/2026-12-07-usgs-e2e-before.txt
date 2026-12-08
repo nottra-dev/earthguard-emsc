@@ -1,0 +1,22 @@
+v24.22.3
+Chromium 156.0.8078.79 built on Debian GNU/Linux 13 (trixie)
+ad6038f83af823785bea88159a8e50423a7937d788b026776577778cb5b59950  public/app.mjs
+ad270785d30a36b4b57458bf9e6c06be937ff2d41123e9684eeb2e6721b44513  public/ingv.mjs
+PASS UI-01 configured feed requested, parsed and rendered
+PASS UI-02 magnitude, coordinate order/sign, depth and UTC event/revision timestamps
+PASS UI-03 time and magnitude filters change exact results and map
+PASS UI-04 local epicentral distance and radius behavior around nonzero distances
+PASS UI-05 true offline reload shows saved copy, age and reference time, then fresh on reconnect
+PASS UI-06 older online response is labelled delayed, not fresh or offline
+PASS UI-07 HTTP 503 with no cache remains usable and is not reported as no earthquakes
+PASS UI-08 HTTP 429 preserves existing snapshot and disables immediate refresh
+PASS UI-09 malformed JSON preserves existing snapshot
+PASS UI-10 malformed envelope without cache shows unavailable
+PASS UI-11 valid empty catalogue is distinguished from API failure
+FAIL UI-12 all-invalid nonempty feed must not overwrite the previous valid snapshot: Expected values to be strictly deep-equal: + actual - expected    { +   names: [], +   state: 'fresh', +   stored: 1796664920729 -   names: [ -     'Near', -     'Far', -     'Unknown magnitude', -     'Two hours old' -   ], -   state: 'cached', -   stored: 1796664919729   } 
+FAIL UI-13 rejected older response must not label a retained saved snapshot as freshly received: state=fresh, label=Feed received · Feed age: this minute
+PASS UI-14 no uncaught JavaScript or interception errors
+PASS NET-01 live check harness reaches a settled app state
+LIVE transport {"error":"net::ERR_ABORTED"}; app=unavailable
+NOT RUN LIVE-01 real USGS response rendered by local UI: no readable HTTP 200 from local Chromium (net::ERR_ABORTED); external origin check is separate
+TOTAL passed=13 failed=2 not-run=1

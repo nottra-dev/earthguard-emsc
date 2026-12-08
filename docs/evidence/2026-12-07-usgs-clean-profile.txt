@@ -1,0 +1,67 @@
+v24.22.3
+Chromium 156.0.8078.79 built on Debian GNU/Linux 13 (trixie)
+856c6e4cdd3f1f02074c16bf17dc9aeef5cca54dc114a24e816486a43335f5f2  public/app.mjs
+9c7ec0d0cb9e9530b4d32171ad8f8c78603155a923b28dda52b53a9122eb8aa2  public/domain.mjs
+0f8e23a3903db5c1d48e93af1e334b36477e2dcb763d8809c95521886d81cbae  public/i18n.mjs
+749d1e8160c19be13d97f1337ad22fdd6654915df68efbbc54f7640a635baa5f  public/icon-192.png
+869fb711ab7ed9667317064950ba9cc7b9117b2417d7d69f5a4d2a08b71e1cf5  public/icon-512.png
+836f91a28841e1495db584eabee76b8cb991a4c7e2db2fa553f5b3bc10d8a3c1  public/icon.svg
+ef58021e41617316c9c51073bd6a3f0a8d7736456b4993d2310b53abe5202868  public/index.html
+ad270785d30a36b4b57458bf9e6c06be937ff2d41123e9684eeb2e6721b44513  public/ingv.mjs
+36558942d36a9b2b904eb084b1cf735a09bd763edc86d2a821586acece4a8bab  public/manifest.webmanifest
+cc9f34807898a936a819e4849efe09a728026352d1ead774239ad7c15d8d7a91  public/style.css
+7af121e5fb9f68f646ecbdedb76f5d07ba334ade5d3c7edadf3b7d48d2ee9292  public/sw.js
+28e23ddc339ac4f56e7bddbd8cf32b4391bb130ab237a7ae5d6229e9c4f87c34  public/world.mjs
+✔ validates the feed envelope (1.801026ms)
+✔ maps lon/lat and distinguishes missing values from zero (1.026537ms)
+✔ excludes invalid coordinates, timestamps and non-earthquakes (0.191798ms)
+✔ keeps newest observation when an original ID is repeated in one feed (0.181992ms)
+✔ refuses external URLs and encodes no unsafe IDs (0.194912ms)
+✔ computes an epicentral distance across the antimeridian (0.162145ms)
+✔ checks local bounds, not coercing blank values to zero (0.233914ms)
+✔ time, magnitude and radius filters preserve unknown unless excluded (10.093389ms)
+✔ clustering preserves all events in viewport, not just their centroid (0.400101ms)
+✔ INGV query is fixed-scope, read-only and checks for truncation (3.270152ms)
+✔ INGV parses UTC and preserves zero, null and provenance separately (0.678602ms)
+✔ INGV rejects corrupt rows, duplicates and non-earthquake records (0.387504ms)
+✔ INGV rejects missing schema and corrupt nonempty response rather than reporting no events (0.333553ms)
+✔ INGV exposes a bounded, truncated snapshot (7.929129ms)
+✔ INGV distinguishes empty response, network failure and rate limiting (3.078073ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 192.527714
+UNIT EXIT=0
+PASS desktop: render, markers, no page overflow
+PASS event detail: keyboard focus, source and preliminary status
+PASS translation, theme, magnitude, local radius and storage
+PASS 390px: no page overflow
+PASS service worker activates and controls reload
+PASS offline reload: cached shell and marked saved feed
+PASS no unexpected runtime errors
+SMOKE EXIT=0
+PASS UI-01 configured feed requested, parsed and rendered
+PASS UI-02 magnitude, coordinate order/sign, depth and UTC event/revision timestamps
+PASS UI-03 time and magnitude filters change exact results and map
+PASS UI-04 local epicentral distance and radius behavior around nonzero distances
+PASS UI-05 true offline reload shows saved copy, age and reference time, then fresh on reconnect
+PASS UI-06 older online response is labelled delayed, not fresh or offline
+PASS UI-07 HTTP 503 with no cache remains usable and is not reported as no earthquakes
+PASS UI-08 HTTP 429 preserves existing snapshot and disables immediate refresh
+PASS UI-09 malformed JSON preserves existing snapshot
+PASS UI-10 malformed envelope without cache shows unavailable
+PASS UI-11 valid empty catalogue is distinguished from API failure
+PASS UI-12 all-invalid nonempty feed must not overwrite the previous valid snapshot
+PASS UI-13 rejected older response must not label a retained saved snapshot as freshly received
+PASS UI-14 no uncaught JavaScript or interception errors
+TOTAL passed=14 failed=0 not-run=0
+FIXTURES EXIT=0
+PASS NET-01 live check harness reaches a settled app state
+LIVE transport {"error":"net::ERR_TUNNEL_CONNECTION_FAILED"}; app=unavailable
+NOT RUN LIVE-01 real USGS response rendered by local UI: no readable HTTP 200 from local Chromium (net::ERR_TUNNEL_CONNECTION_FAILED); external origin check is separate
+TOTAL passed=1 failed=0 not-run=1
+LIVE EXIT=2

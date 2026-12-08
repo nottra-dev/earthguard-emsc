@@ -1,0 +1,23 @@
+✔ validates the feed envelope (2.130129ms)
+✔ maps lon/lat and distinguishes missing values from zero (1.146413ms)
+✔ excludes invalid coordinates, timestamps and non-earthquakes (0.378919ms)
+✔ keeps newest observation when an original ID is repeated in one feed (0.371126ms)
+✔ refuses external URLs and encodes no unsafe IDs (0.252843ms)
+✔ computes an epicentral distance across the antimeridian (0.169719ms)
+✔ checks local bounds, not coercing blank values to zero (0.263361ms)
+✔ time, magnitude and radius filters preserve unknown unless excluded (7.217832ms)
+✔ clustering preserves all events in viewport, not just their centroid (0.558054ms)
+✔ INGV query is fixed-scope, read-only and checks for truncation (5.222597ms)
+✔ INGV parses UTC and preserves zero, null and provenance separately (0.856071ms)
+✔ INGV rejects corrupt rows, duplicates and non-earthquake records (0.693296ms)
+✔ INGV rejects missing schema and corrupt nonempty response rather than reporting no events (0.610009ms)
+✔ INGV exposes a bounded, truncated snapshot (11.062804ms)
+✔ INGV distinguishes empty response, network failure and rate limiting (3.877803ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1509.40434

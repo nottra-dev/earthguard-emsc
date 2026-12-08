@@ -1,0 +1,54 @@
+v24.22.3
+Chromium 156.0.8078.79 built on Debian GNU/Linux 13 (trixie)
+856c6e4cdd3f1f02074c16bf17dc9aeef5cca54dc114a24e816486a43335f5f2  public/app.mjs
+ad270785d30a36b4b57458bf9e6c06be937ff2d41123e9684eeb2e6721b44513  public/ingv.mjs
+0f8e23a3903db5c1d48e93af1e334b36477e2dcb763d8809c95521886d81cbae  public/i18n.mjs
+7af121e5fb9f68f646ecbdedb76f5d07ba334ade5d3c7edadf3b7d48d2ee9292  public/sw.js
+✔ validates the feed envelope (2.006098ms)
+✔ maps lon/lat and distinguishes missing values from zero (0.879564ms)
+✔ excludes invalid coordinates, timestamps and non-earthquakes (0.224666ms)
+✔ keeps newest observation when an original ID is repeated in one feed (0.241408ms)
+✔ refuses external URLs and encodes no unsafe IDs (0.256099ms)
+✔ computes an epicentral distance across the antimeridian (0.217119ms)
+✔ checks local bounds, not coercing blank values to zero (0.311402ms)
+✔ time, magnitude and radius filters preserve unknown unless excluded (8.799966ms)
+✔ clustering preserves all events in viewport, not just their centroid (0.426772ms)
+✔ INGV query is fixed-scope, read-only and checks for truncation (1.907526ms)
+✔ INGV parses UTC and preserves zero, null and provenance separately (0.89419ms)
+✔ INGV rejects corrupt rows, duplicates and non-earthquake records (0.41204ms)
+✔ INGV rejects missing schema and corrupt nonempty response rather than reporting no events (0.389482ms)
+✔ INGV exposes a bounded, truncated snapshot (10.657547ms)
+✔ INGV distinguishes empty response, network failure and rate limiting (2.984878ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 207.879416
+PASS desktop: render, markers, no page overflow
+PASS event detail: keyboard focus, source and preliminary status
+PASS translation, theme, magnitude, local radius and storage
+PASS 390px: no page overflow
+PASS service worker activates and controls reload
+PASS offline reload: cached shell and marked saved feed
+PASS no unexpected runtime errors
+PASS UI-01 configured feed requested, parsed and rendered
+PASS UI-02 magnitude, coordinate order/sign, depth and UTC event/revision timestamps
+PASS UI-03 time and magnitude filters change exact results and map
+PASS UI-04 local epicentral distance and radius behavior around nonzero distances
+PASS UI-05 true offline reload shows saved copy, age and reference time, then fresh on reconnect
+PASS UI-06 older online response is labelled delayed, not fresh or offline
+PASS UI-07 HTTP 503 with no cache remains usable and is not reported as no earthquakes
+PASS UI-08 HTTP 429 preserves existing snapshot and disables immediate refresh
+PASS UI-09 malformed JSON preserves existing snapshot
+PASS UI-10 malformed envelope without cache shows unavailable
+PASS UI-11 valid empty catalogue is distinguished from API failure
+PASS UI-12 all-invalid nonempty feed must not overwrite the previous valid snapshot
+PASS UI-13 rejected older response must not label a retained saved snapshot as freshly received
+PASS UI-14 no uncaught JavaScript or interception errors
+PASS NET-01 live check harness reaches a settled app state
+LIVE transport {"error":"net::ERR_ABORTED"}; app=unavailable
+NOT RUN LIVE-01 real USGS response rendered by local UI: no readable HTTP 200 from local Chromium (net::ERR_ABORTED); external origin check is separate
+TOTAL passed=15 failed=0 not-run=1

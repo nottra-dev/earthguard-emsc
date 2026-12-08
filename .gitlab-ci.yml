@@ -1,0 +1,25 @@
+stages:
+  - verify
+  - browser
+
+release-gate:
+  stage: verify
+  image: node:24
+  script:
+    - npm ci
+    - npm run lint
+    - npm run check:csp
+    - npm run check:links
+    - npm run audit:contrast
+    - npm run build
+    - npm test
+
+browser-e2e:
+  stage: browser
+  image: node:24
+  before_script:
+    - apt-get update && apt-get install -y --no-install-recommends chromium
+  script:
+    - npm ci
+    - CHROMIUM=chromium node tests/verify.mjs --browser
+    - CHROMIUM=chromium npm run audit:a11y
