@@ -760,6 +760,7 @@ if(!navigator.onLine)notice(t('swOffline'));
 
 {
   const banner=document.createElement('div');
+  banner.id='install-banner';
   banner.className='install-banner';
   banner.hidden=true;
   banner.style.cssText='position:fixed;bottom:0;left:0;right:0;background:#123c37;color:#f6f6ee;padding:12px 16px;text-align:center;z-index:9999;box-shadow:0 -2px 8px rgba(0,0,0,0.2);font-size:14px;';
@@ -768,15 +769,20 @@ if(!navigator.onLine)notice(t('swOffline'));
   const installBtn=document.createElement('button');
   installBtn.type='button';
   installBtn.className='install-btn';
-  installBtn.style.cssText='margin-left:12px;background:#1f6f5c;color:#fff;border:none;border-radius:6px;padding:8px 14px;font-size:14px;cursor:pointer;';
+  installBtn.style.cssText='margin-left:12px;background:#1f6f5c;color:#fff;border:none;border-radius:6px;padding:8px 14px;font-size:14px;cursor:pointer;min-height:44px;';
   banner.append(promptSpan,installBtn);
   document.body.append(banner);
   let deferredInstallPrompt=null;
-  const show=()=>{promptSpan.textContent=t('installPrompt');installBtn.textContent=t('installButton');banner.hidden=false;installBtn.disabled=!deferredInstallPrompt;};
+  const displayModes=['standalone','window-controls-overlay','minimal-ui','fullscreen'];
+  const isInstalledMode=()=>displayModes.some(mode=>{try{return window.matchMedia(`(display-mode: ${mode})`).matches;}catch{return false;}})||navigator.standalone===true;
+  const show=()=>{if(isInstalledMode()||!deferredInstallPrompt){hide();return;}promptSpan.textContent=t('installPrompt');installBtn.textContent=t('installButton');banner.hidden=false;installBtn.disabled=false;};
   const hide=()=>{banner.hidden=true;installBtn.disabled=true;};
-  window.addEventListener('beforeinstallprompt',event=>{deferredInstallPrompt=event;event.preventDefault();show();});
+  const update=()=>{if(isInstalledMode()){deferredInstallPrompt=null;hide();}else if(deferredInstallPrompt)show();else hide();};
+  window.addEventListener('beforeinstallprompt',event=>{deferredInstallPrompt=event;try{event.preventDefault();}catch{}update();});
   installBtn.addEventListener('click',async()=>{if(deferredInstallPrompt){try{await deferredInstallPrompt.prompt();deferredInstallPrompt=null;}catch{}hide();}});
   window.addEventListener('appinstalled',()=>{deferredInstallPrompt=null;hide();});
-  if('BeforeInstallPromptEvent' in window&&!deferredInstallPrompt)show();
+  for(const mode of displayModes){try{const mq=window.matchMedia(`(display-mode: ${mode})`);if(mq?.addEventListener)mq.addEventListener('change',update);}catch{}}
+  try{if(window.matchMedia('(display-mode: standalone)').addEventListener)window.matchMedia('(display-mode: standalone)').addEventListener('change',update);}catch{}
+  update();
 }
 
