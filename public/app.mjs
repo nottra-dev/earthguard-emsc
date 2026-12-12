@@ -718,15 +718,22 @@ const initialPermalink=parsePermalink(location.hash);
 if(initialPermalink&&CATALOGUES.includes(initialPermalink.source)){catalog=initialPermalink.source;put('catalog',catalog);}
 new ResizeObserver(drawMap).observe(map);tr();setTheme();syncControls();setLocalFields();render();
 const initialPermalinkFound=initialPermalink?applyPermalink({announce:false}):false;
-load().then(()=>{if(initialPermalink&&!initialPermalinkFound)applyPermalink({announce:true});});
+load().then(()=>{updateOfflineStatus();if(initialPermalink&&!initialPermalinkFound)applyPermalink({announce:true});});
 addEventListener('hashchange',()=>applyPermalink());
 function tick(){
   const s=S(),now=Date.now(),age=secondsSince(s.snapshot?anchorOf(s.snapshot):null,now);
-  const label=age===null?'':t('updatedAgo',{n:age});
-  if($('freshness').textContent!==label)$('freshness').textContent=label;
+  const el=$('freshness');
+  const ageMin=age===null?null:Math.floor(age/60);
+  let label=age===null?'':t('updatedAgo',{n:age})+' · '+catalog;
+  let cls='';
+  if(ageMin!==null && ageMin>30){cls='freshness danger';label=t('dataOld')+' · '+catalog;}
+  else if(ageMin!==null && ageMin>10){cls='freshness warn';label=t('dataAging',{n:ageMin})+' · '+catalog;}
+  if(el.textContent!==label)el.textContent=label;
+  el.className=cls;
   $('refresh-pause').hidden=!document.hidden;
   if(renderedHeld!==registerClock(s.snapshot,s.state).held)render();else setStatuses();
   if(!document.hidden)drawWave(now);
+  updateOfflineStatus();
   if(autoRefreshDue({visible:!document.hidden,online:navigator.onLine,nextRequest:s.nextRequest,now}))load();
 }
 setInterval(tick,1000);
@@ -812,3 +819,18 @@ if (bottomNav) {
     Object.values(targets).forEach(el => { if (el) io.observe(el); });
   }
 }
+
+function updateOfflineStatus(){
+  const el=$('offline-status'), msg=$('offline-message');
+  if(!el||!msg)return;
+  if(navigator.onLine){el.hidden=true;return;}
+  const snap=S().snapshot;
+  const date=snap?.acquired?dt(snap.acquired):t('notProvided');
+  msg.textContent=t('offlineSaved',{date});
+  el.hidden=false;
+}
+const offlineRetry=$('offline-retry');
+if(offlineRetry)offlineRetry.addEventListener('click',()=>{updateOfflineStatus();load();});
+addEventListener('offline',updateOfflineStatus);
+addEventListener('online',()=>{$('offline-status').hidden=true;});
+updateOfflineStatus();

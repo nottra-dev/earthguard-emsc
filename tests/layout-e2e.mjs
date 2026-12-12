@@ -26,6 +26,7 @@ const SIZES = [
   ['iPhone', 390, 844],
   ['iPad', 820, 1180],
   ['Android', 360, 800],
+  ['Narrow', 320, 800],
   ['desktop', 1440, 900],
 ];
 
@@ -117,7 +118,17 @@ try {
       await wait(400);
       const data = await evaluate(MEASURE);
       console.log(`${name} ${width}x${height} ${lang}: scroll +${data.horizontal}px, small ${data.small.length}, inline <44px ${data.inline}, clipped ${data.clipped.length}, dir ${data.dir}, install text ${data.install}`);
+      if (name === 'Narrow') {
+        await evaluate(`document.documentElement.style.zoom='2'`);
+        await wait(300);
+        const zdata = await evaluate(MEASURE);
+        console.log(`${name} ${width}x${height} ${lang} zoom200: scroll +${zdata.horizontal}px, small ${zdata.small.length}, clipped ${zdata.clipped.length}`);
+        if (zdata.clipped.length) fail(`${name} ${lang} zoom200: clipped text ${zdata.clipped.join(', ')}`);
+        for (const target of zdata.small) fail(`${name} ${lang} zoom200: touch target ${target.w}x${target.h} ${target.label}`);
+        await evaluate(`document.documentElement.style.zoom=''`);
+      }
       if (data.horizontal > 1) fail(`${name} ${lang}: horizontal scroll of ${data.horizontal} px`);
+      if (name === 'Narrow' && data.horizontal !== 0) fail(`${name} ${lang}: scrollWidth ${width + data.horizontal} !== ${width}`);
       if (data.dir !== (lang === 'ar' ? 'rtl' : 'ltr')) fail(`${name} ${lang}: dir is ${data.dir}`);
       if (lang === 'ar' && data.bodyDir !== 'rtl') fail(`${name} ar: body direction is ${data.bodyDir}`);
       if (data.install < 40) fail(`${name} ${lang}: install guide text is empty`);
