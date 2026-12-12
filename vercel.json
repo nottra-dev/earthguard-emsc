@@ -52,6 +52,10 @@
     {
       "source": "/about",
       "destination": "/cos-e.html"
+    },
+    {
+      "source": "/cos-e",
+      "destination": "/cos-e.html"
     }
   ]
 }
