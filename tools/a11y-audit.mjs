@@ -65,7 +65,7 @@ try {
   await rpc('Page.enable');
   await rpc('Network.enable');
   await rpc('Network.setBlockedURLs', {urls: ['*earthquake.usgs.gov*', '*webservices.ingv.it*', '*seismicportal.eu*']});
-  for (const page of ['/', '/methodology.html']) {
+  for (const page of ['/', '/methodology.html', '/fonti.html']) {
     await rpc('Page.navigate', {url: `${base}${page}`});
     for (let i = 0; i < 80; i++) {
       if (await evaluate(`document.readyState==='complete'`).catch(() => false)) break;

@@ -4,7 +4,7 @@ MIT Licence (see LICENSE) — the code is free to use, modify and redistribute w
 
 Static seismic register for exploring epicentres published by USGS, INGV and EMSC. The sources stay separate: no automatic merge, no identity verdict, no invented data. It is not an alert service and does not replace authorities, bulletins or official warnings.
 
-Release 1.1.0 (2026-12-08). Interface in Italian, English and Arabic with RTL. Works without an account, without a backend and without API keys.
+Release 1.2.0 (2026-12-12). Interface in Italian, English and Arabic with RTL. Works without an account, without a backend and without API keys. Installs from the browser on iPhone, iPad, Android and desktop Chrome, Edge and Brave.
 
 ![Home at 1440 px](docs/screenshots/home-1440.png)
 
@@ -161,25 +161,26 @@ Each command prints `PASS`, `NOT RUN` or `FAIL`. `NOT RUN` means the machine did
 
 ## Measured verification
 
-Measures run on 2026-12-08 on Windows with Node 24.22.1 and Edge headless.
+Measures run on 2026-12-12 on Windows with Node 24.22.1 and Edge headless.
 
 | Check | Result |
 | --- | --- |
 | `npm ci` | 0 vulnerabilities, reproducible lockfile. |
-| `npm test` | 170 unit tests passed, 16 final-stress checks, 12 benchmark invariants. |
+| `npm test` | 176 unit tests passed, 16 final-stress checks, 12 benchmark invariants. |
 | `npm run verify` | USGS 16/16, INGV 17/17, features 8/8, race and app-e2e browser suites passed. |
 | `npm run coverage` | 96.04% lines, 86.37% branches, 93.16% functions. |
 | `npm run lint` | 64 files, 0 errors. |
-| `npm run check:csp` | 2 pages, 3 catalogue origins. |
-| `npm run check:links` | 78 local references, 0 broken. |
+| `npm run check:csp` | 3 pages, 3 catalogue origins. |
+| `npm run check:links` | 114 local references, 0 broken. |
 | `npm run audit:contrast` | All reports pass; minimum text 5.54:1, minimum UI borders 3.04:1. |
-| `npm run audit:a11y` | 0 WCAG A/AA violations on home and methodology. |
-| Lighthouse mobile 13.7.0, `dist/` served on 127.0.0.1, median of 3 runs (2026-12-12) | Home: Performance 96, Accessibility 100, Best Practices 100, SEO 100. Methodology: Performance 100, Accessibility 100, Best Practices 100, SEO 100. |
-| Home metrics (median of 3) | LCP 0.95 s, CLS 0.002, TBT 211 ms. |
-| Methodology metrics (median of 3) | LCP 1.81 s, CLS 0.000, TBT 30 ms. |
+| `npm run audit:a11y` | 0 WCAG A/AA violations on home, methodology and sources. |
+| Lighthouse mobile 13.7.0, `dist/` served on 127.0.0.1, median of 3 runs for home and methodology (2026-12-12) | Home: Performance 89 (83/89/97), Accessibility 100, Best Practices 100, SEO 100. Methodology: Performance 100, Accessibility 100, Best Practices 100, SEO 100. Sources: Performance 100, Accessibility 100, Best Practices 100, SEO 100. |
+| Home metrics (median of 3) | LCP 0.98 s, CLS 0.002, TBT 432 ms. |
+| Methodology metrics (median of 3) | LCP 1.73 s, CLS 0.027, TBT 0 ms. |
+| Sources metrics (1 run) | LCP 1.81 s, CLS 0.00, TBT 0 ms. |
 | Layout stability | Measured shifts before the fix: `main` moved down 49 px and the filter panel 24 px when the header labels and the feed status text filled in after the first paint. The space of those blocks is now reserved, so the shift is 0.002. |
 | Budget | 53.7 KiB JavaScript gzip, 3.8 KiB CSS gzip. |
-| Build | 36 files; two runs with identical SHA-256 `6800adb464a94ca2ba476854675692008c4da86c34da82800af51cee2b9f06a0`. |
+| Build | 48 files; two runs with identical SHA-256 `50c5a84126989c29df910bb2b7d6faf783878781e721eb292276c43e650600e8`. |
 | Screenshots | `docs/screenshots/home-360.png`, `docs/screenshots/home-1440.png`. |
 | Live USGS (2026-12-12 12:22 UTC) | PASS, HTTP 200, catalogue rendered in Italian and English. |
 | Live INGV (2026-12-12 12:22 UTC) | PASS, HTTP 200, catalogue rendered. |
@@ -219,6 +220,36 @@ Publish the contents of `dist/` at the root of the site. No Node runtime is need
 - no environment variables, no secrets, no database.
 
 Security headers may repeat the CSP already present in the meta tag. The build generates `manifest.json` with path, bytes and SHA-256 of every file. Two builds of the same sources produce the same manifest.
+
+## Install on a phone, a tablet or a computer
+
+The app installs from the browser: no store, no fee, no account, no build step for the visitor. The manifest is `public/manifest.webmanifest` with `display: standalone`, `start_url`, `scope`, `theme_color`, `background_color` and three icons (192, 512 and 512 maskable).
+
+| Platform | What is needed | How it installs |
+| --- | --- | --- |
+| iPhone, iPad (iOS/iPadOS 16.4 or newer) | Safari, HTTPS, the 180 px `apple-touch-icon`, the `apple-mobile-web-app-*` meta tags, the launch screens | Share > "Add to Home Screen". Opens standalone, without the browser bar |
+| Android phone and tablet (Chrome 100 or newer) | HTTPS, the manifest, a service worker with a fetch handler | Chrome shows the install prompt (`beforeinstallprompt`); otherwise menu > "Install app" |
+| Windows, macOS, Linux (Chrome, Edge, Brave) | HTTPS, the manifest, the service worker | Install icon in the address bar, or menu > "Install EARTHGUARD". Runs in its own window |
+| Firefox on a computer, Firefox on Android | nothing to install | works as a normal site: Firefox does not install web apps on desktop |
+
+HTTPS is required outside `localhost`. The in-app section "Install" repeats the steps in the three languages and gives the exact text to look for in the browser menu: "Add to Home Screen", "Install app", "Install EARTHGUARD".
+
+Measured in headless Chromium: `Page.getInstallabilityErrors` on the built `dist/` returned `[]`, so the browser sees an installable app (manifest, icons, service worker, HTTPS). The real prompt and the installed window without a browser bar cannot be reproduced headless: they need a person and a device.
+
+There is no Trusted Web Activity in this repository, no `assetlinks.json` and no store listing. The Play Store needs a paid developer account, so the Android route here is the free browser install.
+
+## Data terms and legal position
+
+Terms read on 2026-12-12 from the pages linked below. Full text in [NOTICE](NOTICE) and [CREDITS.md](CREDITS.md); the same content is in the app at [public/fonti.html](public/fonti.html).
+
+| Source | Data licence | Attribution | Commercial use | Request limit |
+| --- | --- | --- | --- | --- |
+| USGS global feed | U.S. public domain | requested as a courtesy: "Credit: U.S. Geological Survey" | allowed | no published cap; the app asks once a minute |
+| INGV ISIDe | CC BY 4.0 | required: ISIDe Working Group (2007), DOI 10.13127/ISIDE | allowed | per-IP, 429 with `X-RateLimit-Reset`; the app waits at least 60 s |
+| EMSC-CSEM SeismicPortal | CC BY 4.0 for datasets and products | required: "EMSC-CSEM SeismicPortal, https://www.seismicportal.eu" | allowed with attribution | no published cap; bounded 7-day, 200-record query |
+| Natural Earth | public domain | suggested: Natural Earth, naturalearthdata.com | allowed | none |
+
+What the app does not do: no claim of official alert or official service, no third-party logo or trademark (the USGS identifier and the INGV and EMSC marks are not used), no account, no app server, no cookie, no analytics, no profiling, no uploaded coordinates, no accuracy guarantee, no replacement for civil protection, bulletins or official warnings. Seismic data and map outlines are not MIT. EMSC does not allow bulk copying or mirroring of its website, services or databases without written permission: the app sends a bounded query and stores only the events it shows.
 
 ## Architecture
 
@@ -275,7 +306,7 @@ Security problems: [SECURITY.md](SECURITY.md). Behaviour in the project: [CODE_O
 
 The project is open source under the MIT licence. The full text is in [LICENSE](LICENSE): Copyright (c) 2026 Nottra. The code may be used, modified and redistributed with attribution. `package.json` declares `"license": "MIT"`.
 
-Seismic data are not MIT. USGS, INGV and EMSC keep their own terms and require attribution. Sources, licences, links and query limits are in [CREDITS.md](CREDITS.md). Base cartography is Natural Earth. The app footer links to the code licence and the sources.
+Seismic data are not MIT. USGS, INGV and EMSC keep their own terms and require attribution. Sources, licences, links and query limits are in [CREDITS.md](CREDITS.md), with the full notice in [NOTICE](NOTICE); the app shows the same content in its "Sources and licences" page. Base cartography is Natural Earth. The app footer links to the code licence and to that page.
 
 ## Known limits
 
@@ -295,4 +326,6 @@ Seismic data are not MIT. USGS, INGV and EMSC keep their own terms and require a
 - [Methodology aligned to the public page](docs/methodology.md)
 - [Release 1.1.0](docs/release-r1.md)
 - [Data credits and licences](CREDITS.md)
+- [Notice: sources, licences, trademarks](NOTICE)
 - [Public methodology page](public/methodology.html)
+- [Public sources page](public/fonti.html)

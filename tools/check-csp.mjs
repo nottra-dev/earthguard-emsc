@@ -5,6 +5,7 @@ import {readFile} from 'node:fs/promises';
 const EXPECTED = {
   'public/index.html': ['https://earthquake.usgs.gov', 'https://webservices.ingv.it', 'https://www.seismicportal.eu'],
   'public/methodology.html': [],
+  'public/fonti.html': [],
 };
 let failed = 0;
 

@@ -1,6 +1,6 @@
 {
   "name": "earthguard",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "type": "module",
   "description": "EARTHGUARD - static seismic register with separate USGS, INGV and EMSC catalogues.",
   "license": "MIT",

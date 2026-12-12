@@ -1,6 +1,6 @@
 // Single source of truth for the release label shown in the UI and exported.
-export const VERSION = '1.1.0';
-export const RELEASE = '2026-12-08';
+export const VERSION = '1.2.0';
+export const RELEASE = '2026-12-12';
 export const BUILD_ID = `${VERSION}+${RELEASE}`;
 export const RELEASE_NOTES = Object.freeze([
   { id: 'emsc', status: 'wired', modules: ['emsc.mjs'] },

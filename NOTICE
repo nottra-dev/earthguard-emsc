@@ -1,0 +1,50 @@
+# NOTICE · EARTHGUARD sources, licences and attribution
+
+EARTHGUARD is an independent project by Nottra. It is not affiliated with,
+endorsed by and not an official service of the U.S. Geological Survey (USGS),
+the Istituto Nazionale di Geofisica e Vulcanologia (INGV), the Euro-Mediterranean
+Seismological Centre (EMSC-CSEM) or any civil protection authority.
+
+## Code
+
+MIT License, Copyright (c) 2026 Nottra. Full text in LICENSE.
+
+## Seismic data
+
+### USGS Earthquake Hazards Program
+
+- Data: global weekly GeoJSON summary feed, `https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php`.
+- Licence: USGS-authored data are in the U.S. public domain. Commercial use is not forbidden.
+- Attribution: requested as a courtesy. Use "Credit: U.S. Geological Survey".
+- Trademark: the USGS name and the USGS identifier are protected as trademarks. This app does not use the identifier and does not imply endorsement.
+- Request limit: no numeric cap is published. The app requests the feed at most once per minute, and stops while the tab is hidden.
+- Terms read: 2026-12-12, `https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits`.
+
+### INGV · ISIDe
+
+- Data: ISIDe Working Group (2007), INGV. FDSN event service, `https://webservices.ingv.it/fdsnws/event/1/query`. Bounded query: Italian area 35–48°N, 5–20°E, magnitude ≥ 2, past 7 days, at most 200 records.
+- Licence: CC BY 4.0, `https://creativecommons.org/licenses/by/4.0/`. Commercial use allowed.
+- Attribution: required. Cite "ISIDe Working Group (2007), INGV, DOI 10.13127/ISIDE".
+- Request limit: per-IP limit enforced by the service, answers 429 with `X-RateLimit-Reset`. The app reads `Retry-After` and waits at least 60 s.
+- Terms read: 2026-12-12, `https://data.ingv.it/docs/legal-notes.html` and `https://doi.org/10.13127/ISIDE`.
+
+### EMSC-CSEM · SeismicPortal
+
+- Data: FDSN event service, `https://www.seismicportal.eu/fdsnws/event/1/query`. Bounded query: past 7 days, magnitude ≥ 4, at most 200 records.
+- Licence: datasets and products are CC BY 4.0. Commercial use allowed with attribution.
+- Attribution: required. Use "Credit: EMSC-CSEM SeismicPortal, https://www.seismicportal.eu".
+- Not covered by CC BY 4.0: the EMSC website, the services and the internal databases. Bulk copying or mirroring them needs prior written permission. This app queries a bounded window and does not replicate the service.
+- Request limit: no numeric cap is published. The app requests once per minute at most, and stops while the tab is hidden.
+- Terms read: 2026-12-12, `https://www.seismicportal.eu/terms.html`.
+
+## Base cartography
+
+Natural Earth, 1:110m land outlines, public domain, `https://www.naturalearthdata.com/about/terms-of-use/`. Credit: Natural Earth, naturalearthdata.com. Shapes are for orientation only.
+
+## Third-party code
+
+axe-core (MPL 2.0) and Lighthouse (Apache 2.0) are development tools and are not shipped to the browser. No runtime dependency, hosted font, external script or tracking service is loaded.
+
+## What the MIT licence does not cover
+
+Seismic records, catalogue names, place names and map outlines remain subject to the terms above. Modified or renamed data must not be presented as an official service.

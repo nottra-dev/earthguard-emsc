@@ -1,0 +1,7 @@
+MIT License, Copyright (c) 2026 Nottra.
+The code of EARTHGUARD (HTML, CSS, JavaScript, tests, icons and the launch
+screens in this folder) is released under the MIT licence: see LICENSE.txt.
+Seismic data, catalogue names and map outlines are not MIT. Their owners keep
+their rights and their attribution requirements: see NOTICE and CREDITS.md.
+EARTHGUARD is not affiliated with, endorsed by or an official service of USGS,
+INGV, EMSC-CSEM or any civil protection authority.

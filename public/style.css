@@ -174,3 +174,13 @@ main.frame{min-height:100vh}
 #source-name{display:inline-block;min-height:1.5em;vertical-align:top}
 #list{min-height:435px}
 .notice{position:fixed;inset-inline:0;bottom:0;z-index:6;margin:0;max-width:none;box-shadow:0 -2px 8px rgba(0,0,0,.2)}
+
+/* Install guide: three numbered columns from 750 px, single column below. */
+.install-grid{display:grid;gap:16px;margin-top:12px}
+.install-grid ol{margin:8px 0 0;padding-inline-start:22px}
+.install-grid li{margin-block:6px}
+.install-grid h3{margin:0;font-size:16px}
+.install-grid .hint{margin-block:8px 0}
+@media(min-width:750px){.install-grid{grid-template-columns:repeat(3,1fr)}}
+
+#doc a{display:inline-block;min-height:24px}
