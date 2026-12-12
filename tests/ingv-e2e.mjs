@@ -111,15 +111,19 @@ try{
  await check('S-03 event sheet keeps INGV provenance and leaves unknown revision state explicitly unreported',async()=>{
   await clickEvent('Seeded Po Valley');const f=await facts();
   assert.equal(f.Source,'INGV · 9001');assert.equal(f.Magnitude,'3.4 (ML)');assert.equal(f['Epicentre'],'45.5° / 9.2°');assert.equal(f.Depth,'7.5 km');
-  assert.equal(f['INGV revision'],'Not reported');assert.equal(f['INGV review status'],'Not reported');
+  assert.equal(f['Latest INGV update'],'not reported');assert.equal(f['INGV review state'],'not reported');
+  await select('language','it');const itF=await facts();
+  assert.equal(itF.Fonte,'INGV · 9001');assert.equal(itF.Epicentro,'45,5° / 9,2°');assert.equal(itF.Profondità,'7,5 km');
+  assert.equal(itF['Ultimo aggiornamento INGV'],'non indicato');assert.equal(itF['Stato di revisione INGV'],'non indicato');await select('language','en');
   assert.equal(await js('document.querySelector("#facts a").href'),'https://terremoti.ingv.it/en/event/9001');
-  assert.match(await js('document.getElementById("facts").textContent'),/review state and publication time are not declared/i);
+  assert.match(await js('document.getElementById("facts").textContent'),/review state is not declared.*publication time is not declared/i);
  });
  await check('S-04 magnitude and local-radius filters work on INGV records',async()=>{
   await select('minimum',4.5);assert.deepEqual(await names(),['Seeded Sicily']);
   await select('minimum','');assert.deepEqual(await names(),['Seeded Po Valley','Seeded Tuscany','Seeded Sicily']);
   await js('document.getElementById("latitude").value=45.5;document.getElementById("longitude").value=9.2;document.getElementById("radius").value=10;document.getElementById("local-form").requestSubmit();');
   assert.deepEqual(await names(),['Seeded Po Valley']);await clickEvent('Seeded Po Valley');assert.match((await facts())['Epicentral distance'],/^0(\.0)? km$/);
+  await select('language','it');assert.match((await facts())['Distanza epicentrale'],/^0([.,]0)? km$/);await select('language','en');
   await js('document.getElementById("clear").click()');assert.deepEqual(await names(),['Seeded Po Valley','Seeded Tuscany','Seeded Sicily']);
  });
  await check('S-05 truncation notice appears only when the source hit its record limit',async()=>{
@@ -185,7 +189,7 @@ try{
  }else{
   await check('N-02 event sheet after a fresh INGV fetch',async()=>{
    await clickEvent('Simulated Po Valley');const f=await facts();
-   assert.equal(f.Source,'INGV · 1001');assert.equal(f.Magnitude,'3.4 (ML)');assert.equal(f['INGV revision'],'Not reported');
+   assert.equal(f.Source,'INGV · 1001');assert.equal(f.Magnitude,'3.4 (ML)');assert.equal(f['Latest INGV update'],'not reported');
    assert.equal(await js('document.querySelector("#facts a").href'),'https://terremoti.ingv.it/en/event/1001');
   });
   await check('N-03 HTTP 204 is a valid empty INGV result, distinct from a failure',async()=>{

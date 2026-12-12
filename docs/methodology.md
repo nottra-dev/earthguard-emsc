@@ -66,7 +66,7 @@ Il service worker conserva la shell statica e la serve offline. Una copia salvat
 
 ## Accessibilità e lingue
 
-L'interfaccia punta a WCAG 2.2 AA: skip link, regioni live, etichette esplicite, focus visibile 2 px con offset 2 px, target di almeno 44 px, rispetto di `prefers-reduced-motion` e nessuno scorrimento orizzontale a 360 px. Le lingue sono italiano, inglese e arabo con direzione RTL.
+L'interfaccia punta a WCAG 2.2 AA: skip link, regioni live, etichette esplicite, focus visibile 2 px con offset 2 px, controlli con target di almeno 44 px (i link dentro il testo seguono il flusso della riga), rispetto di `prefers-reduced-motion` e nessuno scorrimento orizzontale misurato da 280 a 1440 px di larghezza. Le lingue sono italiano, inglese e arabo con direzione RTL.
 
 La verifica automatica con axe-core non sostituisce un test con lettori di schermo reali e dispositivi reali.
 

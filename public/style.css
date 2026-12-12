@@ -43,7 +43,7 @@ h1{margin:0;font-size:var(--fs-lg);line-height:1.02;letter-spacing:-.055em}
 .filter .range{min-width:210px;flex:1 1 210px}
 .filter .range input{width:100%}
 .filter .range output{font-variant-numeric:tabular-nums;color:var(--ink)}
-.filter .check{grid-auto-flow:column;align-items:center;justify-content:start;gap:8px;color:var(--ink)}
+.filter .check{grid-auto-flow:column;align-items:center;justify-content:start;gap:8px;color:var(--ink);min-height:44px}
 .filter select,#local input,#places input{font-size:16px}
 .work{display:grid;gap:24px;align-items:start}
 .work>section{min-width:0}

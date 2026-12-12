@@ -20,8 +20,9 @@ const $=id=>document.getElementById(id), NS='http://www.w3.org/2000/svg';
 const CATALOGUES=['USGS','INGV','EMSC'];
 const get=k=>{try{return localStorage.getItem('earthguard.1.'+k)}catch{return null}};
 const put=(k,v)=>{try{v===null?localStorage.removeItem('earthguard.1.'+k):localStorage.setItem('earthguard.1.'+k,v);return true}catch{return false}};
-const asLang=v=>LANGS.includes(v)?v:'it';
-let lang=asLang(get('lang')), theme=get('theme')||'system', local=null, localMessage='', selected=null, rows=[], perPage=24, scoped=null;
+const asLang=v=>{if(v==='system'){const b=(navigator.language||'').split('-')[0];return LANGS.includes(b)?b:'it';}return LANGS.includes(v)?v:'it';};
+let storedPref=get('lang')||'it';
+let lang=asLang(storedPref), theme=get('theme')||'system', local=null, localMessage='', selected=null, rows=[], perPage=24, scoped=null;
 let catalog=CATALOGUES.includes(get('catalog'))?get('catalog'):'USGS';
 let order=get('order')==='magnitude'?'magnitude':'recent';
 let unit=normalizeUnit(get('units')), timeZone=safeTimeZone(get('timezone'));
@@ -55,7 +56,8 @@ function selectedEvent(){return (S().snapshot?.events??[]).find(e=>e.id===select
 function tr(){
   document.documentElement.lang=lang;
   document.documentElement.dir=isRTL(lang)?'rtl':'ltr';
-  $('language').value=lang;$('order').value=order;$('catalog').value=catalog;$('source-name').textContent=catalog;
+  document.title=translate('brandTitle');
+  $('language').value=storedPref;$('order').value=order;$('catalog').value=catalog;$('source-name').textContent=catalog;
   $('edition').textContent=t(catalog==='INGV'?'editionIngv':catalog==='EMSC'?'editionEmsc':'edition');
   $('intro').textContent=t(catalog==='INGV'?'introIngv':catalog==='EMSC'?'introEmsc':'intro');
   document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
@@ -67,7 +69,7 @@ function setTheme(){if(!['light','dark','system'].includes(theme))theme='system'
 function syncControls(){
   $('search').value=query;$('reviewed').checked=reviewedOnly;$('units').value=unit;$('timezone').value=timeZone;
   $('color-by').value=colorBy;$('hours-out').textContent=`${Number($('hours').value)} h`;
-  $('theme').value=theme;$('language').value=lang;
+  $('theme').value=theme;$('language').value=storedPref;
 }
 function setLocalFields(){$('latitude').value=local?.lat??'';$('longitude').value=local?.lon??'';$('radius').value=local?.radius??100;}
 function setStatuses(now=Date.now()){
@@ -491,7 +493,7 @@ try{stores.USGS.snapshot=restoreUSGS(JSON.parse(get('snapshot')));}catch{}
 try{stores.INGV.snapshot=restoreINGV(JSON.parse(get('snapshot.ingv')));}catch{}
 try{stores.EMSC.snapshot=restoreEMSC(JSON.parse(get('snapshot.emsc')));}catch{}
 $('land').setAttribute('d',land);const grid=$('grid');for(let x=0;x<=360;x+=30)grid.append(svg('line',{x1:x,y1:0,x2:x,y2:180}));for(let y=0;y<=180;y+=30)grid.append(svg('line',{x1:0,y1:y,x2:360,y2:y}));
-$('language').addEventListener('change',e=>{lang=asLang(e.target.value);put('lang',lang);tr();render();});
+$('language').addEventListener('change',e=>{const v=e.target.value;storedPref=v;lang=asLang(v);put('lang',v);tr();render();});
 $('theme').addEventListener('change',e=>{theme=e.target.value;put('theme',theme);setTheme();});
 $('catalog').addEventListener('change',e=>{const next=CATALOGUES.includes(e.target.value)?e.target.value:'USGS';if(next===catalog)return;catalog=next;put('catalog',catalog);perPage=24;scoped=null;selected=null;tr();render();load();});
 for(const id of ['hours','minimum','reviewed','units','timezone','color-by'])$(id).addEventListener('change',()=>{
@@ -604,3 +606,26 @@ if('serviceWorker' in navigator){
 addEventListener('offline',()=>notice(t('swOffline')));
 addEventListener('online',()=>notice(t('swOnline')));
 if(!navigator.onLine)notice(t('swOffline'));
+
+{
+  const banner=document.createElement('div');
+  banner.className='install-banner';
+  banner.hidden=true;
+  banner.style.cssText='position:fixed;bottom:0;left:0;right:0;background:#123c37;color:#f6f6ee;padding:12px 16px;text-align:center;z-index:9999;box-shadow:0 -2px 8px rgba(0,0,0,0.2);font-size:14px;';
+  const promptSpan=document.createElement('span');
+  promptSpan.className='install-prompt';
+  const installBtn=document.createElement('button');
+  installBtn.type='button';
+  installBtn.className='install-btn';
+  installBtn.style.cssText='margin-left:12px;background:#1f6f5c;color:#fff;border:none;border-radius:6px;padding:8px 14px;font-size:14px;cursor:pointer;';
+  banner.append(promptSpan,installBtn);
+  document.body.append(banner);
+  let deferredInstallPrompt=null;
+  const show=()=>{promptSpan.textContent=t('installPrompt');installBtn.textContent=t('installButton');banner.hidden=false;installBtn.disabled=!deferredInstallPrompt;};
+  const hide=()=>{banner.hidden=true;installBtn.disabled=true;};
+  window.addEventListener('beforeinstallprompt',event=>{deferredInstallPrompt=event;event.preventDefault();show();});
+  installBtn.addEventListener('click',async()=>{if(deferredInstallPrompt){try{await deferredInstallPrompt.prompt();deferredInstallPrompt=null;}catch{}hide();}});
+  window.addEventListener('appinstalled',()=>{deferredInstallPrompt=null;hide();});
+  if('BeforeInstallPromptEvent' in window&&!deferredInstallPrompt)show();
+}
+

@@ -117,12 +117,18 @@ try{
  await check('UI-02 magnitude, coordinate order/sign, depth and UTC event/revision timestamps',async()=>{
   await select('language','en');await clickEvent('Near');
   const f=await facts(),dt=n=>new Intl.DateTimeFormat('en',{dateStyle:'medium',timeStyle:'medium',timeZone:'UTC'}).format(n);
-  assert.equal(f.Magnitude,'4.75 (mw)');assert.equal(f['Epicentre'],'0° / 45.5°');assert.equal(f.Depth,'12.3 km');assert.equal(f['Event time'],dt(generated-minute));assert.equal(f['USGS revision'],dt(generated-2000));assert.equal(f.Source,'USGS · near');
+  assert.equal(f.Magnitude,'4.75 (mw)');assert.equal(f['Epicentre'],'0° / 45.5°');assert.equal(f.Depth,'12.3 km');assert.equal(f['Event time'],dt(generated-minute));assert.equal(f['Latest update'],dt(generated-2000));assert.equal(f.Source,'USGS · near');
+  // Same values and labels once the dictionary switches to Italian.
+  const dtIt=n=>new Intl.DateTimeFormat('it',{dateStyle:'medium',timeStyle:'medium',timeZone:'UTC'}).format(n);
+  await select('language','it');const itF=await facts();
+  assert.equal(itF.Magnitudo,'4,75 (mw)');assert.equal(itF.Epicentro,'0° / 45,5°');assert.equal(itF.Profondità,'12,3 km');assert.equal(itF.Fonte,'USGS · near');
+  assert.equal(itF['Ora dell’evento'],dtIt(generated-minute));assert.equal(itF['Ultimo aggiornamento'],dtIt(generated-2000));
+  await select('language','en');assert.equal((await facts()).Source,'USGS · near');
   // A nearby event can be clustered; verify the public map position with a singular, signed-coordinate event instead.
   await clickEvent('Two hours old');assert.equal((await facts())['Epicentre'],'-30° / 115°');
   assert.match(await js(`Array.from(document.querySelectorAll('.mark')).find(e=>e.getAttribute('aria-label')?.includes('Two hours old'))?.getAttribute('transform')`),/^translate\(295 120\)/);
   assert.equal(await js(`document.querySelector('#facts a').href`),'https://earthquake.usgs.gov/earthquakes/eventpage/older');
-  assert.equal(await read('#list li:nth-child(3) .magnitude'),'Not reported');
+  assert.equal(await read('#list li:nth-child(3) .magnitude'),'not reported');
  });
  await check('UI-03 time and magnitude filters change exact results and map',async()=>{
   await select('hours',1);assert.deepEqual(await names(),expected.slice(0,3));
@@ -137,6 +143,7 @@ try{
   // 0.2°, 0.5° and 1° along the equator: 22.2, 55.6 and 111.2 km (sphere).
   await radius(55);assert.deepEqual(await names(),['Unknown magnitude']);
   await radius(56);assert.deepEqual(await names(),['Near','Unknown magnitude']);await clickEvent('Near');assert.equal((await facts())['Epicentral distance'],'55.6 km');
+  await select('language','it');assert.equal((await facts())['Distanza epicentrale'],'55,6 km');await select('language','en');
   await radius(111);assert.deepEqual(await names(),['Near','Unknown magnitude']);
   await radius(112);assert.deepEqual(await names(),['Near','Far','Unknown magnitude']);await clickEvent('Far');assert.equal((await facts())['Epicentral distance'],'111.2 km');
   await js(`document.getElementById('clear').click()`);assert.deepEqual(await names(),expected);
@@ -151,7 +158,8 @@ try{
   await open({payload:good()},{seed:saved,end:'fresh'});assert.match(await read('#status'),/^Feed received/);assert.doesNotMatch(await read('#status'),/Saved copy/);
  });
  await check('UI-06 older online response is labelled delayed, not fresh or offline',async()=>{
-  await open({payload:good(generated-3*hour)},{end:'stale'});assert.match(await read('#status'),/^Feed delayed.*Time range ends at/);assert.doesNotMatch(await read('#status'),/Saved copy|Feed received/);
+  await open({payload:good(generated-3*hour)},{end:'stale'});assert.match(await read('#status'),/^Feed is stale.*Time range ends at/);assert.doesNotMatch(await read('#status'),/Saved copy|Feed received/);
+  await select('language','it');assert.match(await read('#status'),/^Feed non aggiornato.*Il periodo finisce a/);assert.doesNotMatch(await read('#status'),/Copia salvata|Feed ricevuto/);await select('language','en');
  });
  await check('UI-07 HTTP 503 with no cache remains usable and is not reported as no earthquakes',async()=>{
   await open({status:503,body:'{}'},{end:'unavailable'});assert.match(await read('#status'),/Feed unavailable.*No saved data/);assert.deepEqual(await names(),[]);assert.equal(await read('#empty'),'');await select('language','it');assert.match(await read('#status'),/Feed non disponibile/);
@@ -167,6 +175,7 @@ try{
  });
  await check('UI-11 valid empty catalogue is distinguished from API failure',async()=>{
   await open({payload:raw([],generated)},{end:'fresh'});assert.deepEqual(await names(),[]);assert.match(await read('#empty'),/No records match the filters.*does not mean there is no risk/i);
+  await select('language','it');assert.match(await read('#empty'),/Nessun record corrisponde ai filtri.*Non significa assenza di rischio/i);await select('language','en');
  });
  await check('UI-12 all-invalid nonempty feed must not overwrite the previous valid snapshot',async()=>{
   const bad=raw([feature('invalid',{time:generated},[181,0,1])],generated+1000);
