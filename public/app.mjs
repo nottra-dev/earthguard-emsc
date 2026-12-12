@@ -786,3 +786,29 @@ if(!navigator.onLine)notice(t('swOffline'));
   update();
 }
 
+
+const onboard = document.getElementById('onboard');
+if (onboard && !localStorage.getItem('earthguard.1.onboarded')) onboard.hidden = false;
+const onboardStart = document.getElementById('onboard-start');
+if (onboardStart) onboardStart.addEventListener('click', () => { localStorage.setItem('earthguard.1.onboarded','1'); if (onboard) onboard.hidden = true; });
+
+// Simple bottom navigation.
+const bottomNav = document.querySelector('.bottom-nav');
+if (bottomNav) {
+  const targets = { events: document.getElementById('events'), map: document.querySelector('.mapbox'), sources: document.getElementById('sources') };
+  const setActive = (name) => bottomNav.querySelectorAll('button').forEach(btn => btn.classList.toggle('active', btn.dataset.target === name));
+  bottomNav.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => {
+    const el = targets[btn.dataset.target];
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setActive(btn.dataset.target);
+  }));
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      const visible = entries.filter(e => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+      if (!visible) return;
+      const name = visible.target === targets.map ? 'map' : visible.target === targets.sources ? 'sources' : 'events';
+      setActive(name);
+    }, { threshold: [0.25, 0.5] });
+    Object.values(targets).forEach(el => { if (el) io.observe(el); });
+  }
+}

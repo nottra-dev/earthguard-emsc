@@ -110,6 +110,7 @@ try {
   await rpc('Emulation.setDeviceMetricsOverride', {width: 1280, height: 900, deviceScaleFactor: 1, mobile: false});
   const open = async () => {
     await value('window.__earthguardOld=1').catch(() => {});
+    await value("localStorage.setItem('earthguard.1.onboarded','1')").catch(() => {});
     await rpc('Page.navigate', {url: root});
     await until(async () => {
       try { return await value(`document.readyState==='complete' && window.__earthguardOld===undefined`); } catch { return false; }

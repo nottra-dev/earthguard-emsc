@@ -78,7 +78,7 @@ try{
   scenario=config;await net(false);
   await send('Page.navigate',{url:new URL('__test_bootstrap',root).href});
   await until(async()=>{try{return await js('document.readyState==="complete" && !!document.getElementById("bootstrap")');}catch{return false;}},'storage bootstrap loaded');
-  await js(`localStorage.clear();localStorage.setItem('earthguard.1.lang','en');${seed?`localStorage.setItem('earthguard.1.snapshot',${JSON.stringify(JSON.stringify({raw:seed,time:seed.metadata.generated+1000}))});`:''}`);
+  await js(`localStorage.clear();localStorage.setItem('earthguard.1.lang','en');localStorage.setItem('earthguard.1.onboarded','1');${seed?`localStorage.setItem('earthguard.1.snapshot',${JSON.stringify(JSON.stringify({raw:seed,time:seed.metadata.generated+1000}))});`:''}`);
   if(offline)await net(true);
   await send('Page.navigate',{url:root});await until(async()=>{try{return await js(`document.readyState==='complete' && ['fresh','stale','cached','unavailable'].includes(document.querySelector('#status')?.dataset.state)`);}catch{return false;}},`settled (${end})`);
   if(end)assert.equal(await state(),end);

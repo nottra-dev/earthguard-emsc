@@ -75,7 +75,7 @@ try{
   // DevTools on every machine, so the app must fall back to its own saved snapshot.
   setScenario('INGV',{networkError:true});setScenario('USGS',{payload:usgsGood()});await net(false);
   await bootstrap();
-  await js(`localStorage.clear();localStorage.setItem('earthguard.1.lang','en');localStorage.setItem('earthguard.1.catalog','INGV');localStorage.setItem('earthguard.1.snapshot.ingv',${JSON.stringify(JSON.stringify(seed))});`);
+  await js(`localStorage.clear();localStorage.setItem('earthguard.1.lang','en');localStorage.setItem('earthguard.1.onboarded','1');localStorage.setItem('earthguard.1.catalog','INGV');localStorage.setItem('earthguard.1.snapshot.ingv',${JSON.stringify(JSON.stringify(seed))});`);
   await send('Page.navigate',{url:root});await settle();
   if(end)assert.equal(await state(),end);
  };
@@ -84,7 +84,7 @@ try{
   const key=target==='USGS'?'snapshot':'snapshot.ingv';
   const seeds=seed?`localStorage.setItem('earthguard.1.${key}',${JSON.stringify(JSON.stringify(seed))});`:'';
   await bootstrap();
-  await js(`localStorage.clear();localStorage.setItem('earthguard.1.lang','en');${target==='INGV'?'localStorage.setItem(\'earthguard.1.catalog\',\'INGV\');':''}${seeds}`);
+  await js(`localStorage.clear();localStorage.setItem('earthguard.1.lang','en');localStorage.setItem('earthguard.1.onboarded','1');${target==='INGV'?'localStorage.setItem(\'earthguard.1.catalog\',\'INGV\');':''}${seeds}`);
   if(offline)await net(true);
   await send('Page.navigate',{url:root});await settle();
  };
