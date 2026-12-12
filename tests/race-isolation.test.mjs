@@ -60,12 +60,12 @@ test('USGS 503 while INGV pending leaves INGV loading and records error only on 
   const h=createHarness({USGS:()=>u.promise, INGV:()=>g.promise, EMSC:async()=>({parsed:snap('EMSC','e')})});
   const pu=h.loadCatalog('USGS');
   const pg=h.loadCatalog('INGV');
-  const e=new Error('Feed unavailable');e.status=503;e.wait=120000;
+  const e=new Error('Dati non disponibili');e.status=503;e.wait=120000;
   u.reject(e);
   const ru=await pu;
   assert.equal(ru.error,true);
   assert.equal(h.stores.USGS.state,'error');
-  assert.match(h.stores.USGS.lastError,/Feed unavailable/);
+  assert.match(h.stores.USGS.lastError,/Dati non disponibili/);
   assert.equal(h.stores.INGV.state,'loading');
   assert.equal(h.stores.INGV.busy,true);
   g.resolve({parsed:snap('INGV','INGV:1')});

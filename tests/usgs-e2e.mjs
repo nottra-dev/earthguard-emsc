@@ -149,20 +149,20 @@ try{
   await js(`document.getElementById('clear').click()`);assert.deepEqual(await names(),expected);
  });
  await check('UI-05 true offline reload shows saved copy, age and reference time, then fresh on reconnect',async()=>{
-  await open({payload:good()},{end:'fresh'});assert.match(await read('#status'),/^Feed received/);
+  await open({payload:good()},{end:'fresh'});assert.match(await read('#status'),/^Data received/);
   await until(()=>js(`navigator.serviceWorker.getRegistration().then(r=>!!r?.active)`),'active service worker');
   const saved=good(generated-3*hour);await open({networkError:true},{seed:saved,offline:true,end:'cached'});
   assert.equal(await js('navigator.onLine'),false);assert.ok(await js('!!navigator.serviceWorker.controller'));
   assert.match(await read('#status'),/Saved copy.*18[01] minutes ago.*Time range ends at/);
   await select('hours',1);assert.deepEqual(await names(),expected.slice(0,3));
-  await open({payload:good()},{seed:saved,end:'fresh'});assert.match(await read('#status'),/^Feed received/);assert.doesNotMatch(await read('#status'),/Saved copy/);
+  await open({payload:good()},{seed:saved,end:'fresh'});assert.match(await read('#status'),/^Data received/);assert.doesNotMatch(await read('#status'),/Saved copy/);
  });
  await check('UI-06 older online response is labelled delayed, not fresh or offline',async()=>{
-  await open({payload:good(generated-3*hour)},{end:'stale'});assert.match(await read('#status'),/^Feed is stale.*Time range ends at/);assert.doesNotMatch(await read('#status'),/Saved copy|Feed received/);
-  await select('language','it');assert.match(await read('#status'),/^Feed non aggiornato.*Il periodo finisce a/);assert.doesNotMatch(await read('#status'),/Copia salvata|Feed ricevuto/);await select('language','en');
+  await open({payload:good(generated-3*hour)},{end:'stale'});assert.match(await read('#status'),/^Data is stale.*Time range ends at/);assert.doesNotMatch(await read('#status'),/Saved copy|Data received/);
+  await select('language','it');assert.match(await read('#status'),/^Dati non aggiornato.*Il periodo finisce a/);assert.doesNotMatch(await read('#status'),/Copia salvata|Dati ricevuti/);await select('language','en');
  });
  await check('UI-07 HTTP 503 with no cache remains usable and is not reported as no earthquakes',async()=>{
-  await open({status:503,body:'{}'},{end:'unavailable'});assert.match(await read('#status'),/Feed unavailable.*No saved data/);assert.deepEqual(await names(),[]);assert.equal(await read('#empty'),'');await select('language','it');assert.match(await read('#status'),/Feed non disponibile/);
+  await open({status:503,body:'{}'},{end:'unavailable'});assert.match(await read('#status'),/Data unavailable.*No saved data/);assert.deepEqual(await names(),[]);assert.equal(await read('#empty'),'');await select('language','it');assert.match(await read('#status'),/Dati non disponibile/);
  });
  await check('UI-08 HTTP 429 preserves existing snapshot and disables immediate refresh',async()=>{
   await open({status:429,body:'{}'},{seed:good(),end:'cached'});assert.deepEqual(await names(),expected);assert.equal(await js(`document.querySelector('#refresh').disabled`),true);
@@ -174,8 +174,8 @@ try{
   await open({payload:{type:'FeatureCollection',features:[]}},{end:'unavailable'});assert.deepEqual(await names(),[]);assert.equal(await read('#empty'),'');
  });
  await check('UI-11 valid empty catalogue is distinguished from API failure',async()=>{
-  await open({payload:raw([],generated)},{end:'fresh'});assert.deepEqual(await names(),[]);assert.match(await read('#empty'),/No records match the filters.*does not mean there is no risk/i);
-  await select('language','it');assert.match(await read('#empty'),/Nessun record corrisponde ai filtri.*Non significa assenza di rischio/i);await select('language','en');
+  await open({payload:raw([],generated)},{end:'fresh'});assert.deepEqual(await names(),[]);assert.match(await read('#empty'),/No events match the chosen filters.*does not mean there is no risk/i);
+  await select('language','it');assert.match(await read('#empty'),/Nessun evento per i filtri scelti.*Non significa assenza di rischio/i);await select('language','en');
  });
  await check('UI-12 all-invalid nonempty feed must not overwrite the previous valid snapshot',async()=>{
   const bad=raw([feature('invalid',{time:generated},[181,0,1])],generated+1000);
@@ -203,7 +203,7 @@ try{
   await js(`document.querySelector('#list button').focus();const order=document.querySelector('#order');order.value='magnitude';order.dispatchEvent(new Event('change'));`);
   assert.deepEqual(await names(),['High','Recent low','Unknown']);
   assert.equal(await js('document.activeElement.dataset.eventId'),'USGS:sort-a');
-  await send('Page.reload');await until(async()=>{try{return (await read('#status')).startsWith('Feed received');}catch{return false;}},'sorted reload');
+  await send('Page.reload');await until(async()=>{try{return (await read('#status')).startsWith('Data received');}catch{return false;}},'sorted reload');
   assert.equal(await js(`document.querySelector('#order').value`),'magnitude');assert.deepEqual(await names(),['High','Recent low','Unknown']);
  });
  await check('UI-14 no uncaught JavaScript or interception errors',async()=>{assert.deepEqual(browserErrors,[]);assert.deepEqual(interceptionErrors,[]);});

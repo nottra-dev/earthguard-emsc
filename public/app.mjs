@@ -363,7 +363,7 @@ function render(){
 async function fetchUSGS(){
   const r=await fetch(FEED,{signal:AbortSignal.timeout(12000),credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer'});
   if(!r.ok){const hint=r.headers.get('Retry-After');const seconds=Number(hint);const delay=hint?(Number.isFinite(seconds)?seconds*1000:Date.parse(hint)-Date.now()):0;
-    const e=new Error('Feed unavailable');e.status=r.status;e.wait=r.status===429||r.status===503?Math.max(60000,Number.isFinite(delay)?delay:0):null;throw e;}
+    const e=new Error('Dati non disponibili');e.status=r.status;e.wait=r.status===429||r.status===503?Math.max(60000,Number.isFinite(delay)?delay:0):null;throw e;}
   const raw=await r.json(), time=Date.now(), parsed=normalize(raw,time);
   // Do not replace good data with an unusable batch or present retained data as a fresh fetch.
   if(parsed.invalid>0 && parsed.events.length===0)throw new Error('Feed contains no usable earthquake records');

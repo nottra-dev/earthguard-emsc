@@ -193,10 +193,10 @@ try{
    assert.equal(await js('document.querySelector("#facts a").href'),'https://terremoti.ingv.it/en/event/1001');
   });
   await check('N-03 HTTP 204 is a valid empty INGV result, distinct from a failure',async()=>{
-   await open('INGV',{status:204});await settle();assert.equal(await state(),'fresh');assert.deepEqual(await names(),[]);assert.match(await read('#empty'),/No records match the filters/i);assert.doesNotMatch(await read('#status'),/Saved copy|unavailable/i);
+   await open('INGV',{status:204});await settle();assert.equal(await state(),'fresh');assert.deepEqual(await names(),[]);assert.match(await read('#empty'),/No events match the chosen filters/i);assert.doesNotMatch(await read('#status'),/Saved copy|unavailable/i);
   });
   await check('N-04 INGV 503 without a saved copy reports unavailability',async()=>{
-   await open('INGV',{status:503,body:''});await settle();assert.equal(await state(),'unavailable');assert.match(await read('#status'),/Feed unavailable.*No saved data/);assert.deepEqual(await names(),[]);
+   await open('INGV',{status:503,body:''});await settle();assert.equal(await state(),'unavailable');assert.match(await read('#status'),/Data unavailable.*No saved data/);assert.deepEqual(await names(),[]);
   });
   await check('N-05 INGV 429 keeps the saved copy, marks it saved and throttles refresh',async()=>{
    await open('INGV',{status:429,body:''},{seed:ingvSeed([ingvEvent(2001)])});await settle();assert.equal(await state(),'cached');
