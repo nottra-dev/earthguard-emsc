@@ -9,7 +9,7 @@ if(flags.some(flag=>flag!=='--browser')){
 }
 const unit=readdirSync(new URL('./',import.meta.url)).filter(name=>name.endsWith('.test.mjs')).sort().map(name=>`tests/${name}`);
 const checks=[['--test',...unit],['--test','tests/final-stress-r1.mjs'],['tests/benchmark.mjs']];
-if(flags.includes('--browser'))checks.push(['tests/browser.mjs'],['tests/usgs-e2e.mjs'],['tests/ingv-e2e.mjs'],['tests/race-browser.mjs'],['tests/app-e2e.mjs']);
+if(flags.includes('--browser'))checks.push(['tests/browser.mjs'],['tests/usgs-e2e.mjs'],['tests/ingv-e2e.mjs'],['tests/features-e2e.mjs'],['tests/visibility-e2e.mjs'],['tests/race-browser.mjs'],['tests/app-e2e.mjs']);
 let failed=false;
 for(const args of checks){
   console.log(`\n> node ${args.length>6 ? '--test (all unit suites)' : args.join(' ')}`);

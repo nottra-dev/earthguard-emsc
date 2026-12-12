@@ -27,6 +27,26 @@ Operational features:
 - **Readable map.** Magnitude or depth bands, clusters, pan and zoom, keyboard, selection rectangle and distance from a saved place.
 - **Local watchlist.** Places, radius and threshold in `localStorage`; opt-in notifications, silent, at most three events per batch.
 - **Honest PWA.** Versioned shell, saved copy always labelled with age and window, damaged cache recovered, explicit reload for updates.
+- **Automatic refresh with a real clock.** The visible catalogue reloads at most once every 60 seconds, only while the tab is visible and the browser is online. The panel shows how many seconds ago the newest record was published by the source.
+- **Estimated P and S arrival.** For the selected event the app shows the epicentral distance from the applied position and the estimated P and S arrival times, computed with declared constant crustal velocities (P 6 km/s, S 3.5 km/s), with a one-second countdown and the line "estimate, not an official alert".
+- **Official USGS aftershock forecast.** When the selected USGS event carries an Operational Aftershock Forecasting product, the app shows the published probabilities, the time windows, the model name and the update time. Other events and other catalogues say "forecast not available"; no value is invented.
+- **Safety sheet.** A "What to do" button with short instructions for indoors, outdoors, in a car and after the shaking, in the chosen language.
+- **Image card.** A PNG or SVG card (magnitude, place, time, depth, world position, source, event identifier) built in the browser with canvas and SVG. No external service and no uploaded data.
+- **One to three saved places.** Up to three places in `localStorage`, each with the events inside the chosen radius and period, their distance, and the estimated P arrival.
+
+## What it does, which sources it uses, what it cannot do
+
+**It does:** show epicentres and the fields each catalogue declares; keep the sources separate; show origin time, received time, the age of the copy and the declared review state; save up to three places on the device; estimate the P and S arrival from an applied position; show the official USGS aftershock forecast when one is published; export JSON and CSV; work offline with a labelled copy.
+
+**Sources:**
+
+- USGS Earthquake Hazards Program GeoJSON summary feed: global, past 7 days, updated by USGS about every minute.
+- INGV ISIDe FDSN query: Italian area 35–48°N, 5–20°E, magnitude ≥ 2, past 7 days, at most 200 records.
+- EMSC-CSEM SeismicPortal FDSN query: Europe and Mediterranean, magnitude ≥ 4, past 7 days, at most 200 records.
+- USGS Operational Aftershock Forecasting product, only when it exists for the selected event.
+- Base map: Natural Earth. Licences and attribution: [CREDITS.md](CREDITS.md).
+
+**It cannot:** predict earthquakes; estimate shaking, damage or the safety of a place; issue official alerts; show events outside the windows above; guarantee a complete catalogue; confirm that two observations are the same event; replace authorities and bulletins. The P and S arrival is an estimate with a uniform crust, not a location-specific velocity model. The aftershock forecast is shown only as USGS publishes it.
 
 ## Step-by-step installation
 
@@ -73,6 +93,10 @@ public/                 static site served and published
   places.mjs            watchlist and epicentral distance
   advisory.mjs          advisory comparison between catalogues
   mapbands.mjs          colour bands
+  waves.mjs             estimated P and S arrival times
+  refresh.mjs           automatic refresh policy and data age
+  forecast.mjs          USGS aftershock forecast query and parsing
+  sharecard.mjs         fields of the shareable image card
   i18n.mjs              it/en/ar dictionaries
   format.mjs            numbers, dates, units and time zones
   world.mjs             simplified Natural Earth outlines
@@ -123,7 +147,7 @@ CHROMIUM="/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" npm run 
 - EMSC, uncertainty panel, revisions, advisory, watchlist and permalink;
 - search, drawn area, comparison, history, CSV and deep link in `tests/app-e2e.mjs`.
 
-Coverage measured with `npm run coverage`: 95.66% lines, 85.80% branches, 92.45% functions. Coverage does not prove the absence of errors and does not replace testing with real screen readers.
+Coverage measured with `npm run coverage`: 96.04% lines, 86.37% branches, 93.16% functions. Coverage does not prove the absence of errors and does not replace testing with real screen readers.
 
 Explicit live checks, outside the gate:
 
@@ -142,29 +166,31 @@ Measures run on 2026-12-08 on Windows with Node 24.22.1 and Edge headless.
 | Check | Result |
 | --- | --- |
 | `npm ci` | 0 vulnerabilities, reproducible lockfile. |
-| `npm test` | 152 unit tests passed, 16 final-stress checks, 12 benchmark invariants. |
-| `npm run verify` | USGS, INGV, race and app-e2e browser suites passed. |
-| `npm run coverage` | 95.66% lines, 85.80% branches, 92.45% functions. |
+| `npm test` | 170 unit tests passed, 16 final-stress checks, 12 benchmark invariants. |
+| `npm run verify` | USGS 16/16, INGV 17/17, features 8/8, race and app-e2e browser suites passed. |
+| `npm run coverage` | 96.04% lines, 86.37% branches, 93.16% functions. |
 | `npm run lint` | 64 files, 0 errors. |
 | `npm run check:csp` | 2 pages, 3 catalogue origins. |
 | `npm run check:links` | 78 local references, 0 broken. |
 | `npm run audit:contrast` | All reports pass; minimum text 5.54:1, minimum UI borders 3.04:1. |
 | `npm run audit:a11y` | 0 WCAG A/AA violations on home and methodology. |
-| Lighthouse mobile | Home 96/100/100/100; methodology 100/100/100/100. |
-| Home metrics | LCP 0.8 s, CLS 0, TBT 210 ms. |
-| Methodology metrics | LCP 1.7 s, CLS 0, TBT 0 ms. |
+| Lighthouse mobile 13.7.0, `dist/` served on 127.0.0.1 (2026-12-12) | Home: Performance 78, Accessibility 100, Best Practices 100, SEO 100. |
+| Home metrics (same run) | LCP 2.9 s, CLS 0.242, TBT 250 ms. The CLS is above the 0.05 budget and Performance is below the 95 target: these are measured gaps, not a pass. |
+| Methodology metrics | Not re-measured in this run. The previous measurement is kept in [docs/release-r1.md](docs/release-r1.md) with its own date. |
 | Budget | 53.7 KiB JavaScript gzip, 3.4 KiB CSS gzip. |
-| Build | 32 files; two runs with identical SHA-256 `d77ed2c022edd711948c10fac5eee94ce37e4d30c73d174381edc33afc6f4878`. |
+| Build | 36 files; two runs with identical SHA-256 `3bf67defb128fdde1fcdf09b97e1afc66f69d2aee819a8f9f140a07509064fa4`. |
 | Screenshots | `docs/screenshots/home-360.png`, `docs/screenshots/home-1440.png`. |
-| Live USGS and INGV | PASS with HTTP 200. |
-| Live EMSC | NOT RUN: HTTP 500 from the source, not a pass. |
+| Live USGS (2026-12-12 12:22 UTC) | PASS, HTTP 200, catalogue rendered in Italian and English. |
+| Live INGV (2026-12-12 12:22 UTC) | PASS, HTTP 200, catalogue rendered. |
+| Live EMSC (2026-12-12 12:20 UTC) | PASS, HTTP 200, 200 events parsed, newest record 2026-12-12T11:20:40Z, catalogue truncated at the record cap. |
+| Live USGS aftershock forecast (2026-12-12) | PASS: 5 events in ComCat carry an `oaf` product; two forecasts were parsed with real probabilities (us7000u5lg, 1 Day window, M3 21.16%). |
 
 ## Service worker and cache
 
 `public/sw.js` contains `CACHE` and `SHELL`. To update the shell:
 
 1. add or remove files in `SHELL`;
-2. increment the `CACHE` suffix (for example from `8` to `9`);
+2. increment the `CACHE` suffix (for example from `11` to `12`);
 3. run `npm run build`;
 4. publish `dist/` and reload once.
 
@@ -192,6 +218,17 @@ Publish the contents of `dist/` at the root of the site. No Node runtime is need
 - no environment variables, no secrets, no database.
 
 Security headers may repeat the CSP already present in the meta tag. The build generates `manifest.json` with path, bytes and SHA-256 of every file. Two builds of the same sources produce the same manifest.
+
+## Architecture
+
+A static, dependency-free PWA:
+
+- `index.html` and `style.css` render the shell; `app.mjs` holds the interface state and the DOM wiring.
+- One adapter per source (`domain.mjs` for USGS, `ingv.mjs`, `emsc.mjs`) normalises records into one event shape. Catalogues are never merged: each keeps its own snapshot, status, error, backoff and request counter.
+- Pure modules do the analysis: `uncertainty.mjs` (declared fields and limits), `advisory.mjs` (cross-catalogue comparison), `revisions.mjs` (timeline of local copies), `places.mjs` (saved places), `waves.mjs` (arrival estimate), `forecast.mjs` (USGS aftershock forecast), `sharecard.mjs` (card fields). Each has an offline test in `tests/`.
+- `sw.js` caches the shell and serves it offline. A saved copy is always labelled with its age and window.
+- Every visible string lives in `i18n.mjs` (it/en/ar) and the page direction follows the language.
+- No backend, no account, no key, no tracking. Requests go from the browser to the source, and the CSP allows only the declared origins.
 
 ## Adding a catalogue
 
@@ -221,6 +258,17 @@ EARTHGUARD is built for Italian, English and Arabic with right-to-left support f
 10. Translate `docs/screenshots/*` captions or keep them as reference. Run the release checks and the integrity test before publishing.
 
 Do not merge catalogues automatically when adding a language. The interface translates all visible strings; it does not change the seismic data.
+
+## How to contribute
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) first. The short version:
+
+1. Run `npm ci` and `node --test tests/*.test.mjs`.
+2. Add a module under `public/` and its test under `tests/`; keep catalogues separate and never invent a value.
+3. Put every new string in `public/i18n.mjs` for Italian, English and Arabic.
+4. Before a pull request run `npm run ci`, `npm run verify` and `npm run build`.
+
+Security problems: [SECURITY.md](SECURITY.md). Behaviour in the project: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 
 ## Licence
 

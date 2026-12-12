@@ -4,7 +4,7 @@
 // for that place, so an event that arrives after the visit is never hidden.
 export const PLACES_KEY = 'places';
 export const PLACES_VERSION = 1;
-export const MAX_PLACES = 12;
+export const MAX_PLACES = 3;
 
 const isNumber = value => typeof value === 'number' && Number.isFinite(value);
 const text = value => (typeof value === 'string' && value.trim() ? value.trim().slice(0, 60) : null);

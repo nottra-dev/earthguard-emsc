@@ -34,12 +34,27 @@ Ogni catalogo ha uno store separato. Uno snapshot contiene gli eventi normalizza
 | `revisions.mjs` | Timeline delle copie locali conservate. |
 | `places.mjs` | Watchlist, validazione, distanza epicentrale. |
 | `advisory.mjs` | Confronto tra cataloghi con soglie provvisorie. |
+| `waves.mjs` | Stima del tempo di arrivo delle onde P e S con velocità costanti dichiarate (P 6 km/s, S 3,5 km/s). |
+| `refresh.mjs` | Politica di aggiornamento automatico (60 s) e calcolo dell'età del dato reale. |
+| `forecast.mjs` | Previsione ufficiale di repliche USGS: query `producttype=oaf` e parsing di `forecast.json`. |
+| `sharecard.mjs` | Campi dichiarati della scheda immagine; nessun valore inventato. |
 | `mapbands.mjs` | Bande di colore per magnitudo e profondità. |
 | `format.mjs` | Numeri, date, unità, fusi orari e formatter in cache. |
 | `i18n.mjs` | Dizionari it/en/ar e direzione RTL. |
 | `sw.js` | Cache della shell, aggiornamento esplicito, recupero. |
 
 Le funzioni di dominio sono pure e testabili da Node. `app.mjs` è l'unico modulo che tocca il DOM.
+
+## Aggiornamento automatico e previsione di repliche
+
+Il catalogo visibile viene richiesto al massimo una volta ogni 60 secondi, solo con scheda visibile e browser online; il pannello mostra da quanti secondi esiste il dato più recente della fonte. Una scheda nascosta mette in pausa il ciclo e la pagina lo dichiara.
+
+La previsione di repliche usa due richieste reali, entrambe sull'host `earthquake.usgs.gov` già ammesso dalla CSP:
+
+1. `GET /fdsnws/event/1/query?eventid=<id>&format=geojson&producttype=oaf` dice se esiste un prodotto ufficiale e dove sono i file (CORS `*`).
+2. `GET /realtime/product/oaf/...` reindirizza alla copia PDL e risponde con `Access-Control-Allow-Origin: *`; il percorso diretto `/product/...` non ha CORS, quindi non viene usato dal browser.
+
+Solo gli eventi del catalogo USGS possono avere il prodotto. Per INGV, EMSC e per gli eventi senza prodotto l'app scrive "previsione non disponibile" e non stima nulla. Verifica live del 2026-12-12: 5 eventi in ComCat con prodotto `oaf`, due previsioni lette con probabilità reali.
 
 ## Perché nessuna fusione automatica
 
@@ -78,7 +93,7 @@ Nessun dato personale viene inviato a un server. Le richieste ai cataloghi parto
 - Formatter `Intl` memorizzati per lingua, fuso e cifre; senza cache venivano ricreati per ogni riga e per ogni punto della mappa.
 - Service worker registrato dopo il caricamento della pagina, non necessario al primo rendering.
 - Budget misurato: 53.7 KiB di JavaScript gzip per la shell iniziale e 3.4 KiB di CSS gzip.
-- Lighthouse mobile: home 96/100/100/100 (Performance/Accessibility/Best Practices/SEO), metodologia 100/100/100/100. Home: LCP 0.8 s, CLS 0, TBT 210 ms. Metodologia: LCP 1.7 s, CLS 0, TBT 0 ms. Il punteggio Performance varia tra le esecuzioni; l'ultima misura è 96. Dettagli e data delle misure sono in [release-r1.md](release-r1.md).
+- Lighthouse mobile 13.7.0 su `dist/` in locale, misura del 2026-12-12: home Performance 78, Accessibilità 100, Best Practices 100, SEO 100; LCP 2.9 s, CLS 0.242, TBT 250 ms con il feed USGS live. Il CLS supera il budget di 0,05 e il punteggio Performance è sotto la soglia di 95: è un divario misurato, non un superamento. La misura della pagina metodologia non è stata ripetuta in questo giro; quella precedente resta in [release-r1.md](release-r1.md) con la sua data.
 
 ## Test
 

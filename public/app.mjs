@@ -14,6 +14,10 @@ import {matchesQuery} from './search.mjs';
 import {normalizeBox,boxContains,mapPointToWgs84,boxToView,formatBox} from './area.mjs';
 import {compareEvents} from './compare.mjs';
 import {placeSeries,chartGeometry} from './history.mjs';
+import {arrivalEstimate} from './waves.mjs';
+import {AUTO_REFRESH_MS,secondsSince,autoRefreshDue} from './refresh.mjs';
+import {forecastQueryURL,fetchForecast} from './forecast.mjs';
+import {cardModel,cardFilename} from './sharecard.mjs';
 import {VERSION,RELEASE} from './version.mjs';
 
 const $=id=>document.getElementById(id), NS='http://www.w3.org/2000/svg';
@@ -142,7 +146,7 @@ function drawList(){
   $('empty').textContent=S().snapshot&&!records.length?t('noEvents'):'';$('more').hidden=records.length<=perPage;
   if(active)(restoreFocus??$('events')).focus({preventScroll:true});
 }
-function choose(e){selected=e.id;drawDetail();drawList();drawMap();$('detail').focus();}
+function choose(e){selected=e.id;drawDetail();drawList();drawMap();drawWave();drawForecast();drawAdvice();$('detail').focus();}
 function drawDetail(){
   const f=$('facts'),e=selectedEvent();f.replaceChildren();
   if(!e){f.append(el('p',t('select')));renderUncertainty(null);renderAdvisory(null);renderRevisions(null);return;}
@@ -161,7 +165,9 @@ function drawDetail(){
   const permalink=el('button',t('copyLink'));permalink.type='button';permalink.addEventListener('click',copyPermalink);
   const exportButton=el('button',t('exportJson'));exportButton.type='button';exportButton.addEventListener('click',exportCurrent);
   const csvButton=el('button',t('exportCsv'));csvButton.type='button';csvButton.addEventListener('click',exportCSVCurrent);
-  actions.append(permalink,exportButton,csvButton);f.append(actions);
+  const cardButton=el('button',t('shareCard'));cardButton.type='button';cardButton.addEventListener('click',()=>shareCard());
+  const svgButton=el('button',t('shareSVG'));svgButton.type='button';svgButton.addEventListener('click',()=>downloadCard());
+  actions.append(permalink,exportButton,csvButton,cardButton,svgButton);f.append(actions);
   renderUncertainty(e);renderAdvisory(e);renderRevisions(e);
 }
 function renderUncertainty(e){
@@ -352,7 +358,7 @@ function render(){
   if(area)rows=rows.filter(event=>boxContains(area,event));
   if(reviewedOnly)rows=rows.filter(e=>e.status==='reviewed');
   if(!rows.some(e=>e.id===selected))selected=null;
-  setStatuses();drawAreaStatus();drawBands();drawList();drawDetail();drawMap();drawPlaces();drawComparison();drawHistory();maybeNotify();
+  setStatuses();drawAreaStatus();drawBands();drawList();drawDetail();drawMap();drawWave();drawForecast();drawAdvice();drawPlaces();drawComparison();drawHistory();maybeNotify();
 }
 async function fetchUSGS(){
   const r=await fetch(FEED,{signal:AbortSignal.timeout(12000),credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer'});
@@ -393,7 +399,7 @@ async function loadCatalog(target=catalog){
     put(cacheKeyFor(target),JSON.stringify(target==='USGS'?{raw:got.raw,time:got.time}:got.parsed));
     const recorded=recordSnapshot(revisionLog,got.parsed.events??[],Date.now());
     revisionLog=recorded.log;put(REVISION_KEY,JSON.stringify(revisionLog));
-    store.failures=0;store.nextRequest=Date.now()+60000;store.state='ready';
+    store.failures=0;store.nextRequest=Date.now()+AUTO_REFRESH_MS;store.state='ready';
     if(target===catalog){scoped=null;if(!rows.some(e=>e.id===selected))selected=null;}
     return{ok:true,catalog:target,changed:recorded.changed};
   }catch(e){
@@ -428,6 +434,7 @@ function drawPlaces(){
     meta.textContent=`${formatNumber(place.lat,lang,3)}° / ${formatNumber(place.lon,lang,3)}° · ${formatDistance(place.radius,unit,lang)}${place.minMag===null?'':` · M ≥ ${num(place.minMag,1)}`}`;
     const badge=el('span',fresh?`${t('newSince')}: ${formatNumber(fresh,lang,0)}`:t('newSinceNone'));badge.className=fresh?'badge fresh':'badge';
     info.append(title,meta,badge);
+    info.append(placeEventList(place));
     const actions=el('div');actions.className='place-actions';
     const apply=el('button',t('applyPlace'));apply.type='button';apply.addEventListener('click',()=>applyPlace(place));
     const timeline=el('button',t('history'));timeline.type='button';timeline.addEventListener('click',()=>{historyPlace=place.id;drawHistory();$('history').scrollIntoView({block:'start'});});
@@ -443,6 +450,138 @@ function applyPlace(place){
   render();$('events').focus();
   const fresh=unseenCount(place,S().snapshot?.events??[]);
   $('places-status').textContent=`${place.name} · ${fresh?`${t('newSince')}: ${formatNumber(fresh,lang,0)}`:t('newSinceNone')}`;
+}
+// --- estimated arrival, official forecast, advice, share card --------------
+function distanceFromPlace(place,event){const rad=Math.PI/180,y=(event.lat-place.lat)*rad,x=(event.lon-place.lon)*rad;const h=Math.sin(y/2)**2+Math.cos(place.lat*rad)*Math.cos(event.lat*rad)*Math.sin(x/2)**2;return 6371.0088*2*Math.asin(Math.sqrt(Math.min(1,Math.max(0,h))));}
+function placeEventList(place){
+  const near=rows.filter(event=>distanceFromPlace(place,event)<=place.radius).slice().sort((a,b)=>b.time-a.time);
+  const wrap=el('div');wrap.className='place-events';
+  if(!near.length){wrap.append(el('p',t('placeNoEvents')));return wrap;}
+  wrap.append(el('strong',t('placeEvents')));
+  for(const event of near.slice(0,3)){
+    const km=distanceFromPlace(place,event),estimate=arrivalEstimate({distanceKm:km,originTime:event.time});
+    const row=el('p');
+    row.textContent=`${dt(event.time)} · ${event.mag==null?t('notProvided'):'M '+num(event.mag)} · ${event.name||event.originalId} · ${formatDistance(km,unit,lang)}${estimate?` · P ${t('waveIn',{t:formatDuration(Math.max(0,estimate.pRemainingMs),lang)})}`:''}`;
+    wrap.append(row);
+  }
+  return wrap;
+}
+function drawWave(now=Date.now()){
+  const panel=$('wave-panel'),body=$('wave-body'),event=selectedEvent();
+  if(!event){panel.hidden=true;body.replaceChildren();return;}
+  panel.hidden=false;
+  if(!local){body.replaceChildren(el('p',t('waveNeedPlace')));return;}
+  const km=distance(local,event),estimate=arrivalEstimate({distanceKm:km,originTime:event.time,now});
+  if(!estimate){body.replaceChildren(el('p',t('notProvided')));return;}
+  const dl=el('dl'),add=(key,value)=>dl.append(el('dt',t(key)),el('dd',value));
+  const describe=(seconds,remaining,arrived)=>`${formatDuration(seconds*1000,lang)} · ${arrived?t('waveArrived'):t('waveIn',{t:formatDuration(Math.max(0,remaining),lang)})}`;
+  add('waveDistance',formatDistance(km,unit,lang));
+  add('waveP',describe(estimate.pSeconds,estimate.pRemainingMs,estimate.pArrived));
+  add('waveS',describe(estimate.sSeconds,estimate.sRemainingMs,estimate.sArrived));
+  body.replaceChildren(dl);
+}
+let forecastState={key:null,state:'idle',data:null,reason:null};
+function forecastList(result){
+  const wrap=el('div');
+  wrap.append(el('p',`${t('forecastUpdated')}: ${dt(result.updated)}`));
+  for(const window of result.forecast.windows){
+    const block=el('div');block.className='forecast-window';
+    block.append(el('strong',window.label||t('forecastWindow')),el('span',` · ${dt(window.start)} – ${dt(window.end)}`));
+    const ul=el('ul');
+    for(const bin of window.bins.slice().sort((a,b)=>a.magnitude-b.magnitude))ul.append(el('li',`${t('forecastProb',{m:num(bin.magnitude,1)})}: ${formatNumber(bin.probability*100,lang,1)}%`));
+    block.append(ul);wrap.append(block);
+  }
+  if(result.forecast.model)wrap.append(el('p',`${t('forecastModel')}: ${result.forecast.model}`));
+  return wrap;
+}
+function drawForecast(){
+  const panel=$('forecast-panel'),body=$('forecast-body'),button=$('forecast-load'),hint=$('forecast-source'),event=selectedEvent();
+  if(!event){panel.hidden=true;body.replaceChildren();return;}
+  panel.hidden=false;
+  if(forecastState.key!==event.id)forecastState={key:event.id,state:'idle',data:null,reason:null};
+  const usable=!!forecastQueryURL(event),showing=forecastState.state==='available';
+  button.hidden=showing;button.disabled=forecastState.state==='loading'||!usable;
+  button.textContent=t(forecastState.state==='loading'?'forecastLoading':'forecastLoad');
+  hint.hidden=!showing;
+  body.replaceChildren();
+  if(showing){body.append(forecastList(forecastState.data));return;}
+  if(!usable){body.append(el('p',t('forecastNotUsgs')));return;}
+  if(forecastState.state==='unavailable')body.append(el('p',t('forecastUnavailable')));
+  if(forecastState.state==='error')body.append(el('p',t('forecastFailed')));
+}
+async function loadForecast(){
+  const event=selectedEvent();if(!event||!forecastQueryURL(event))return;
+  forecastState={key:event.id,state:'loading',data:null,reason:null};drawForecast();
+  try{
+    const result=await fetchForecast(event);
+    if(selectedEvent()?.id!==event.id)return;
+    forecastState=result.state==='available'?{key:event.id,state:'available',data:result,reason:null}:{key:event.id,state:'unavailable',data:null,reason:result.state};
+  }catch{forecastState={key:event.id,state:'error',data:null,reason:'failed'};}
+  drawForecast();
+}
+const ADVICE_PAIRS=[['adviceIndoor','adviceIndoorText'],['adviceOutdoor','adviceOutdoorText'],['adviceCar','adviceCarText'],['adviceAfter','adviceAfterText']];
+function drawAdvice(){
+  const panel=$('advice-panel'),body=$('advice-body'),button=$('advice-toggle'),event=selectedEvent();
+  if(!event){panel.hidden=true;body.hidden=true;button.setAttribute('aria-expanded','false');return;}
+  panel.hidden=false;
+  const open=button.getAttribute('aria-expanded')==='true';
+  button.textContent=t(open?'adviceClose':'adviceDo');
+  body.hidden=!open;
+  if(!open){body.replaceChildren();return;}
+  const dl=el('dl');
+  for(const [label,text] of ADVICE_PAIRS)dl.append(el('dt',t(label)),el('dd',t(text)));
+  body.replaceChildren(dl);
+}
+const escapeXML=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
+function cardSVG(event){
+  const model=cardModel(event);if(!model)return null;
+  const width=1080,height=1350,pad=64,mapWidth=width-2*pad,scale=mapWidth/360,mapHeight=180*scale,mapY=760;
+  const name=model.name||t('notProvided');
+  const magnitude=model.mag==null?t('notProvided'):`M ${formatNumber(model.mag,lang,1)}${model.magType?` (${model.magType})`:''}`;
+  const rows=[
+    [t('eventTime'),dt(model.time)],
+    [t('depth'),model.depthKm==null?t('notProvided'):formatDepth(model.depthKm,unit,lang)],
+    [t('epicentre'),model.lat==null||model.lon==null?t('notProvided'):`${formatNumber(model.lat,lang,3)}° / ${formatNumber(model.lon,lang,3)}°`],
+    [t('source'),model.source||t('notProvided')],
+    [t('state'),model.status?t(model.status):t('notProvided')],
+  ];
+  const dot=model.mapPoint?`<circle cx="${(model.mapPoint.x*360*scale).toFixed(2)}" cy="${(model.mapPoint.y*180*scale).toFixed(2)}" r="14" fill="#b64d00" stroke="#ffffff" stroke-width="4"/>`:'';
+  const lines=rows.map((row,index)=>`<text x="${pad}" y="${480+index*54}" font-size="30" fill="#445b53">${escapeXML(row[0])}</text><text x="${pad+300}" y="${480+index*54}" font-size="30" fill="#172824">${escapeXML(row[1])}</text>`).join('');
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeXML(name)}"><rect width="${width}" height="${height}" fill="#f6f6ee"/><rect width="${width}" height="300" fill="#123c37"/><text x="${pad}" y="120" font-size="30" letter-spacing="6" fill="#d2e6dc" font-family="system-ui,sans-serif">EARTHGUARD</text><text x="${pad}" y="250" font-size="96" font-weight="700" fill="#ffffff" font-family="system-ui,sans-serif">${escapeXML(magnitude)}</text><text x="${width-pad}" y="250" text-anchor="end" font-size="30" fill="#d2e6dc" font-family="system-ui,sans-serif">${escapeXML(model.source||'')}</text><text x="${pad}" y="380" font-size="44" fill="#172824" font-family="system-ui,sans-serif">${escapeXML(name)}</text>${lines}<g transform="translate(${pad} ${mapY})"><rect width="${mapWidth}" height="${mapHeight}" fill="#d1e4df"/><g transform="scale(${scale})"><path d="${land}" fill="#adc7b6" stroke="#527668" stroke-width="0.35"/>${dot}</g></g><text x="${pad}" y="${mapY+mapHeight+60}" font-size="26" fill="#445b53" font-family="system-ui,sans-serif">${escapeXML(t('waveDisclaimer'))}</text><text x="${pad}" y="${mapY+mapHeight+110}" font-size="26" fill="#445b53" font-family="system-ui,sans-serif">${escapeXML(model.id||'')}</text></svg>`;
+}
+function downloadBlob(blob,filename){
+  const url=URL.createObjectURL(blob),link=el('a');link.href=url;link.download=filename;link.rel='noopener';
+  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+async function cardBlob(event,type){
+  const svg=cardSVG(event);if(!svg)return null;
+  if(type==='image/svg+xml')return new Blob([svg],{type});
+  const url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));
+  try{
+    const image=new Image();
+    await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=reject;image.src=url;});
+    const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1350;
+    canvas.getContext('2d').drawImage(image,0,0);
+    return await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+  }finally{URL.revokeObjectURL(url);}
+}
+async function shareCard(){
+  const event=selectedEvent();if(!event)return;
+  try{
+    const blob=await cardBlob(event,'image/png');
+    if(!blob){notice(t('shareFailed'));return;}
+    const name=`${cardFilename(event)}.png`,file=new File([blob],name,{type:'image/png'});
+    if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:event.name||event.originalId});notice(t('shareSaved'));}
+    else{downloadBlob(blob,name);notice(t('shareSaved'));}
+  }catch{notice(t('shareFailed'));}
+}
+async function downloadCard(){
+  const event=selectedEvent();if(!event)return;
+  try{
+    const blob=await cardBlob(event,'image/svg+xml');
+    if(!blob){notice(t('shareFailed'));return;}
+    downloadBlob(blob,`${cardFilename(event)}.svg`);notice(t('shareSaved'));
+  }catch{notice(t('shareFailed'));}
 }
 function maybeNotify(){
   if(!notifyEnabled||!('Notification' in window)||Notification.permission!=='granted')return;
@@ -581,7 +720,19 @@ new ResizeObserver(drawMap).observe(map);tr();setTheme();syncControls();setLocal
 const initialPermalinkFound=initialPermalink?applyPermalink({announce:false}):false;
 load().then(()=>{if(initialPermalink&&!initialPermalinkFound)applyPermalink({announce:true});});
 addEventListener('hashchange',()=>applyPermalink());
-setInterval(()=>{const s=S();if(renderedHeld!==registerClock(s.snapshot,s.state).held)render();else setStatuses();if(!document.hidden&&navigator.onLine&&Date.now()>=s.nextRequest)load();},15000);
+function tick(){
+  const s=S(),now=Date.now(),age=secondsSince(s.snapshot?anchorOf(s.snapshot):null,now);
+  const label=age===null?'':t('updatedAgo',{n:age});
+  if($('freshness').textContent!==label)$('freshness').textContent=label;
+  $('refresh-pause').hidden=!document.hidden;
+  if(renderedHeld!==registerClock(s.snapshot,s.state).held)render();else setStatuses();
+  if(!document.hidden)drawWave(now);
+  if(autoRefreshDue({visible:!document.hidden,online:navigator.onLine,nextRequest:s.nextRequest,now}))load();
+}
+setInterval(tick,1000);
+addEventListener('visibilitychange',()=>{if(!document.hidden)tick();else $('refresh-pause').hidden=false;});
+$('forecast-load').addEventListener('click',loadForecast);
+$('advice-toggle').addEventListener('click',()=>{const button=$('advice-toggle');button.setAttribute('aria-expanded',button.getAttribute('aria-expanded')==='true'?'false':'true');drawAdvice();});
 
 // Service worker: register after the first paint, never skip the waiting phase
 // on our own. Installation pre-caches the shell and is not needed to render.

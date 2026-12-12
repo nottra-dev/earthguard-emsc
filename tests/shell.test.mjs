@@ -36,7 +36,7 @@ test('the CSP allows exactly the three catalogue origins', () => {
   assert.ok(methodology.includes("default-src 'self'"));
 });
 test('the worker caches the wired modules and recovers a damaged cache', () => {
-  for (const file of ['./app.mjs', './emsc.mjs', './format.mjs', './revisions.mjs', './places.mjs', './search.mjs', './area.mjs', './compare.mjs', './history.mjs', './LICENSE.txt', './methodology.html', './methodology.mjs']) {
+  for (const file of ['./app.mjs', './emsc.mjs', './format.mjs', './revisions.mjs', './places.mjs', './search.mjs', './area.mjs', './compare.mjs', './history.mjs', './waves.mjs', './refresh.mjs', './forecast.mjs', './sharecard.mjs', './LICENSE.txt', './methodology.html', './methodology.mjs']) {
     assert.ok(sw.includes(`'${file}'`), `worker shell misses ${file}`);
   }
   assert.ok(sw.includes('SKIP_WAITING'));

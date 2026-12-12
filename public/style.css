@@ -155,3 +155,13 @@ footer{margin-top:32px!important;padding-bottom:20px;font-size:13px;color:var(--
 @media(prefers-reduced-motion:reduce){button,a,.dot{transition:none!important}button:active:not(:disabled){transform:none}}
 
 main.frame{min-height:100vh}
+
+#wave-panel,#forecast-panel,#advice-panel{margin-top:20px;border-top:1px solid var(--line);padding-top:10px}
+#advice-toggle{min-width:44px}
+#wave-body dl,#advice-body dl{max-width:680px}
+.forecast-window{border:1px solid var(--line);border-radius:8px;padding:10px;margin:8px 0;background:var(--panel)}
+.forecast-window ul{margin:6px 0 0;padding-inline-start:18px;font-size:14px}
+.place-events{margin-top:6px}
+.place-events ul{margin:4px 0 0;padding-inline-start:18px;font-size:13px;color:var(--muted)}
+.place-events p{margin:4px 0;font-size:13px;color:var(--muted)}
+#freshness{font-size:13px;color:var(--muted);margin:.35em 0}

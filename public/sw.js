@@ -2,8 +2,8 @@
 // alongside it and activate only when old clients are gone (no automatic skipWaiting).
 const scope=new URL(self.registration.scope);
 const PREFIX=`earthguard-shell-v:${encodeURIComponent(scope.pathname)}:`;
-const CACHE=`${PREFIX}10`;
-const SHELL=['./index.html','./style.css','./app.mjs','./domain.mjs','./i18n.mjs','./format.mjs','./uncertainty.mjs','./revisions.mjs','./places.mjs','./advisory.mjs','./export.mjs','./mapbands.mjs','./version.mjs','./search.mjs','./area.mjs','./compare.mjs','./history.mjs','./ingv.mjs','./emsc.mjs','./match.mjs','./coverage.mjs','./eventid.mjs','./world.mjs','./methodology.html','./methodology.mjs','./LICENSE.txt','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png','./icon-maskable-512.png'];
+const CACHE=`${PREFIX}11`;
+const SHELL=['./index.html','./style.css','./app.mjs','./domain.mjs','./i18n.mjs','./format.mjs','./uncertainty.mjs','./revisions.mjs','./places.mjs','./advisory.mjs','./export.mjs','./mapbands.mjs','./version.mjs','./search.mjs','./area.mjs','./compare.mjs','./history.mjs','./ingv.mjs','./emsc.mjs','./match.mjs','./coverage.mjs','./eventid.mjs','./world.mjs','./methodology.html','./methodology.mjs','./LICENSE.txt','./manifest.webmanifest','./waves.mjs','./refresh.mjs','./forecast.mjs','./sharecard.mjs','./icon.svg','./icon-192.png','./icon-512.png','./icon-maskable-512.png'];
 const assets=new Map(SHELL.map(p=>[new URL(p,scope).pathname,new URL(p,scope).href]));
 const index=new URL('./index.html',scope);
 async function notifyRecovered(){

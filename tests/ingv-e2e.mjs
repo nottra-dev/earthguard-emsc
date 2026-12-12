@@ -222,7 +222,7 @@ try{
  if(last?.http===200 && !last.error){
   await check('LIVE-02 real INGV feed reaches local UI and shows catalogue records',async()=>{
    assert.ok(['fresh','stale'].includes(await state()),'Readable HTTP 200 must become fresh or stale in the app');
-   await select('hours',168);assert.match(await read('#count'),/: [\d,]+$/);assert.ok((await names()).length>0);assert.match(await read('#source-times'),/Fetched/);
+   await select('hours',168);assert.match(await read('#count'),/: [\d,]+$/);assert.ok((await names()).length>0);assert.match(await read('#source-times'),/Received/);
    assert.ok(await js(`JSON.parse(localStorage.getItem('earthguard.1.snapshot.ingv')).events.length>0`));
   });
  }else skip('LIVE-02 real INGV response rendered by local UI',`no readable HTTP 200 from local Chromium (${last?.error??last?.http??'unknown'}); external origin check is separate`);
