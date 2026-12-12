@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EARTHGUARD — terremoti da fonti ufficiali</title>
+<meta name="description" content="App gratuita che mostra i terremoti pubblicati da USGS, INGV ed EMSC. Non è un sistema di allarme ufficiale.">
+<meta property="og:title" content="EARTHGUARD — terremoti da fonti ufficiali">
+<meta property="og:description" content="App gratuita che mostra i terremoti pubblicati da USGS, INGV ed EMSC. Non è un sistema di allarme ufficiale.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://earthguard-one.vercel.app/cos-e">
+<meta property="og:image" content="https://earthguard-one.vercel.app/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="EARTHGUARD — terremoti da fonti ufficiali">
+<meta name="twitter:description" content="App gratuita che mostra i terremoti pubblicati da USGS, INGV ed EMSC.">
+<meta name="twitter:image" content="https://earthguard-one.vercel.app/og-image.png">
+<link rel="stylesheet" href="./style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"EARTHGUARD","url":"https://earthguard-one.vercel.app/","description":"App gratuita che mostra i terremoti pubblicati da USGS, INGV ed EMSC.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}
+</script>
+<style>
+.about{max-width:720px;margin:0 auto;padding:24px 16px;display:grid;gap:16px}
+.about h1{font-size:clamp(28px,5vw,44px);margin:0}
+.about .actions{display:flex;gap:12px;flex-wrap:wrap}
+.about .actions a{min-height:44px;padding:10px 16px;border-radius:8px;text-decoration:none;display:inline-flex;align-items:center}
+.about .primary{background:#123c37;color:#fff}
+.about .secondary{border:1px solid #123c37;color:#123c37}
+.about ol{padding-left:20px;display:grid;gap:8px}
+.lang-toggle{position:fixed;top:12px;right:12px}
+</style>
+</head>
+<body>
+<button class="lang-toggle" id="lang-toggle" type="button">EN</button>
+<main class="about">
+<h1 id="title">Cos'è EARTHGUARD</h1>
+<p id="line1">EARTHGUARD mostra i terremoti pubblicati da USGS, INGV ed EMSC, in cataloghi separati.</p>
+<p id="line2">I dati vengono dai servizi pubblici delle fonti scientifiche. Non prevede terremoti.</p>
+<p id="line3">Non è un sistema di allarme ufficiale e non sostituisce le autorità locali.</p>
+<div class="actions">
+<a class="primary" href="index.html" id="openapp">Apri l'app</a>
+<a class="secondary" href="mailto:contact@nottra.is-a.dev?subject=EARTHGUARD%20feedback" id="feedback">Scrivi cosa non funziona</a>
+</div>
+<h2 id="installtitle">Installa l'app</h2>
+<p id="installintro">3 passi su iPhone e su Android.</p>
+<ol id="steps">
+<li id="s1">Apri il link in Safari o Chrome.</li>
+<li id="s2">Tocca "Condividi" o il menu e scegli "Aggiungi alla schermata Home".</li>
+<li id="s3">Apri l'icona EARTHGUARD dalla schermata Home.</li>
+</ol>
+<p><a href="index.html">Torna all'app</a></p>
+</main>
+<script>
+const I18N={
+ it:{title:"Cos'è EARTHGUARD",line1:"EARTHGUARD mostra i terremoti pubblicati da USGS, INGV ed EMSC, in cataloghi separati.",line2:"I dati vengono dai servizi pubblici delle fonti scientifiche. Non prevede terremoti.",line3:"Non è un sistema di allarme ufficiale e non sostituisce le autorità locali.",openapp:"Apri l'app",feedback:"Scrivi cosa non funziona",installtitle:"Installa l'app",installintro:"3 passi su iPhone e su Android.",s1:"Apri il link in Safari o Chrome.",s2:"Tocca Condividi o il menu e scegli Aggiungi alla schermata Home.",s3:"Apri l'icona EARTHGUARD dalla schermata Home.",toggle:"EN"},
+ en:{title:"What is EARTHGUARD",line1:"EARTHGUARD shows earthquakes published by USGS, INGV and EMSC, in separate catalogues.",line2:"Data comes from public scientific services. It does not predict earthquakes.",line3:"It is not an official alert system and does not replace local authorities.",openapp:"Open the app",feedback:"Report what does not work",installtitle:"Install the app",installintro:"3 steps on iPhone and Android.",s1:"Open the link in Safari or Chrome.",s2:"Tap Share or the menu and choose Add to Home Screen.",s3:"Open the EARTHGUARD icon from the Home Screen.",toggle:"IT"}
+};
+function langFromUrl(){const p=new URLSearchParams(location.search);return p.get('lang');}
+function detect(){const q=langFromUrl();if(q==='en'||q==='it')return q;return (navigator.language||'it').toLowerCase().startsWith('it')?'it':'en';}
+let lang=detect();
+function apply(){const d=I18N[lang];for(const k in d){const el=document.getElementById(k);if(el)el.textContent=d[k];}document.documentElement.lang=lang;document.getElementById('lang-toggle').textContent=d.toggle;}
+document.getElementById('lang-toggle').addEventListener('click',()=>{lang=lang==='it'?'en':'it';apply();});
+apply();
+</script>
+</body>
+</html>

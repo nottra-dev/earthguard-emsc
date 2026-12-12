@@ -47,5 +47,11 @@
         }
       ]
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/about",
+      "destination": "/cos-e.html"
+    }
   ]
 }
