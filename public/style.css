@@ -165,3 +165,12 @@ main.frame{min-height:100vh}
 .place-events ul{margin:4px 0 0;padding-inline-start:18px;font-size:13px;color:var(--muted)}
 .place-events p{margin:4px 0;font-size:13px;color:var(--muted)}
 #freshness{font-size:13px;color:var(--muted);margin:.35em 0}
+
+/* Reserve the height of text that arrives after the first paint (catalogue
+   status, source times, list), so the filled state does not move the page. */
+#edition,#freshness,#count,#local-status,#places-status{min-height:1.5em}
+#intro{min-height:3em}
+#status,#source-times{min-height:3em}
+#source-name{display:inline-block;min-height:1.5em;vertical-align:top}
+#list{min-height:435px}
+.notice{position:fixed;inset-inline:0;bottom:0;z-index:6;margin:0;max-width:none;box-shadow:0 -2px 8px rgba(0,0,0,.2)}

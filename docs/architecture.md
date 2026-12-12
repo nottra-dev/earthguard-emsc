@@ -92,8 +92,10 @@ Nessun dato personale viene inviato a un server. Le richieste ai cataloghi parto
 - Moduli ES separati, nessun bundle runtime e nessuna libreria UI.
 - Formatter `Intl` memorizzati per lingua, fuso e cifre; senza cache venivano ricreati per ogni riga e per ogni punto della mappa.
 - Service worker registrato dopo il caricamento della pagina, non necessario al primo rendering.
-- Budget misurato: 53.7 KiB di JavaScript gzip per la shell iniziale e 3.4 KiB di CSS gzip.
-- Lighthouse mobile 13.7.0 su `dist/` in locale, misura del 2026-12-12: home Performance 78, Accessibilità 100, Best Practices 100, SEO 100; LCP 2.9 s, CLS 0.242, TBT 250 ms con il feed USGS live. Il CLS supera il budget di 0,05 e il punteggio Performance è sotto la soglia di 95: è un divario misurato, non un superamento. La misura della pagina metodologia non è stata ripetuta in questo giro; quella precedente resta in [release-r1.md](release-r1.md) con la sua data.
+- Budget misurato: 53.7 KiB di JavaScript gzip per la shell iniziale e 3.8 KiB di CSS gzip (le regole `min-height` che riservano lo spazio aggiungono circa 0,4 KiB).
+- Lighthouse mobile 13.7.0 su `dist/` in locale, mediana di 3 esecuzioni del 2026-12-12: home Performance 96, Accessibilità 100, Best Practices 100, SEO 100 (LCP 0.95 s, CLS 0.002, TBT 211 ms); metodologia Performance 100, Accessibilità 100, Best Practices 100, SEO 100 (LCP 1.81 s, CLS 0, TBT 30 ms).
+- Stabilità visiva: il primo paint contiene già i testi italiani delle etichette e dell'introduzione, e i blocchi che ricevono testo dal catalogo (`#status`, `#source-times`, `#intro`, `#source-name`, `#list`) riservano l'altezza finale con `min-height`. L'avviso di pausa è un overlay `fixed`, quindi non spinge il contenuto. Senza queste riserve lo spostamento misurato era 0.242, con `main` che scendeva di 49 px e il pannello filtri di 24 px; ora è 0.002.
+- Le immagini hanno `width`/`height` espliciti (icona 40×40) e la mappa ha `aspect-ratio: 2`; non ci sono font esterni, quindi non serve `font-display`.
 
 ## Test
 

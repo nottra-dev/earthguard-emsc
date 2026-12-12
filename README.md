@@ -174,11 +174,12 @@ Measures run on 2026-12-08 on Windows with Node 24.22.1 and Edge headless.
 | `npm run check:links` | 78 local references, 0 broken. |
 | `npm run audit:contrast` | All reports pass; minimum text 5.54:1, minimum UI borders 3.04:1. |
 | `npm run audit:a11y` | 0 WCAG A/AA violations on home and methodology. |
-| Lighthouse mobile 13.7.0, `dist/` served on 127.0.0.1 (2026-12-12) | Home: Performance 78, Accessibility 100, Best Practices 100, SEO 100. |
-| Home metrics (same run) | LCP 2.9 s, CLS 0.242, TBT 250 ms. The CLS is above the 0.05 budget and Performance is below the 95 target: these are measured gaps, not a pass. |
-| Methodology metrics | Not re-measured in this run. The previous measurement is kept in [docs/release-r1.md](docs/release-r1.md) with its own date. |
-| Budget | 53.7 KiB JavaScript gzip, 3.4 KiB CSS gzip. |
-| Build | 36 files; two runs with identical SHA-256 `3bf67defb128fdde1fcdf09b97e1afc66f69d2aee819a8f9f140a07509064fa4`. |
+| Lighthouse mobile 13.7.0, `dist/` served on 127.0.0.1, median of 3 runs (2026-12-12) | Home: Performance 96, Accessibility 100, Best Practices 100, SEO 100. Methodology: Performance 100, Accessibility 100, Best Practices 100, SEO 100. |
+| Home metrics (median of 3) | LCP 0.95 s, CLS 0.002, TBT 211 ms. |
+| Methodology metrics (median of 3) | LCP 1.81 s, CLS 0.000, TBT 30 ms. |
+| Layout stability | Measured shifts before the fix: `main` moved down 49 px and the filter panel 24 px when the header labels and the feed status text filled in after the first paint. The space of those blocks is now reserved, so the shift is 0.002. |
+| Budget | 53.7 KiB JavaScript gzip, 3.8 KiB CSS gzip. |
+| Build | 36 files; two runs with identical SHA-256 `6800adb464a94ca2ba476854675692008c4da86c34da82800af51cee2b9f06a0`. |
 | Screenshots | `docs/screenshots/home-360.png`, `docs/screenshots/home-1440.png`. |
 | Live USGS (2026-12-12 12:22 UTC) | PASS, HTTP 200, catalogue rendered in Italian and English. |
 | Live INGV (2026-12-12 12:22 UTC) | PASS, HTTP 200, catalogue rendered. |
