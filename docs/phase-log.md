@@ -109,3 +109,10 @@
 ## 2026-12-08: Release 1.0.0 — EMSC wired, uncertainty, revisions, watchlist, advisory UI
 
 See [release notes](release-r1.md). EMSC is now in the interface; match.mjs is used only for the advisory panel; methodology page, PWA cache v6, permalink/export, units/time zones/RTL and CI gates were added. Catalogue isolation and the no-fusion rule are unchanged.
+
+## 2026-12-13: blocco EMSC — installazione intelligente, funzioni spiegate, controllo finale
+
+- Installazione: banner usa beforeinstallprompt/appinstalled/display-mode/navigator.standalone; si nasconde da solo in modalità standalone e dopo appinstalled; test aggiuntivi per "installata e riaperta" (4/4 pass).
+- Funzioni: aggiunta chiave appFunctions in it/en/ar (347 chiavi per lingua, 0 mancanti); paragrafo data-i in index.html; verifica RTL (dir rtl) già presente nei test layout.
+- Controlli finali: npm run ci verde, npm run verify verde (incluso layout 320px e zoom 200%), audit:a11y 0 violazioni su /, /methodology.html, /fonti.html; tutte le pagine principali HTTP 200; build 53 file; nessun errore console nei test browser.
+- Non misurato: test su telefono vero (non eseguibile in sandbox), deploy live non ripetuto in questo blocco (ultimo deploy https://earthguard-one.vercel.app resta valido).

@@ -68,7 +68,10 @@ try {
   const injected = await rpc('Page.addScriptToEvaluateOnNewDocument', {source: `window.matchMedia = function(q){return {matches:/display-mode:\\\\s*(standalone|window-controls-overlay|minimal-ui|fullscreen)/.test(q),media:q,onchange:null,addEventListener(){},removeEventListener(){},dispatchEvent(){return true;}};}; window.navigator.standalone = true;`});
   await rpc('Page.navigate', {url: root});
   await wait(1000);
-  await check('standalone mode hides the install banner', async () => {
+  await check('installed app reopened in standalone hides the banner on load', async () => {
+    assert.equal(await evaluate(`document.getElementById('install-banner')?.hidden`), true);
+  });
+  await check('standalone mode hides the install banner even after beforeinstallprompt', async () => {
     await evaluate(`window.dispatchEvent(new Event('beforeinstallprompt', {cancelable:true}))`);
     await wait(200);
     assert.equal(await evaluate(`document.getElementById('install-banner')?.hidden`), true);
