@@ -49,9 +49,9 @@
     }
   ],
   "rewrites": [
-    {"source": "/it", "destination": "/index.html"},
-    {"source": "/en", "destination": "/index.html"},
-    {"source": "/ar", "destination": "/index.html"},
+    {"source": "/it", "destination": "/it.html"},
+    {"source": "/en", "destination": "/en.html"},
+    {"source": "/ar", "destination": "/ar.html"},
     {
       "source": "/about",
       "destination": "/cos-e.html"

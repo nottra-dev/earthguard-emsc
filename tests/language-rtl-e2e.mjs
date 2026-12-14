@@ -57,6 +57,12 @@ try {
   };
   await rpc('Runtime.enable');
   await rpc('Page.enable');
+  // Served HTML must already declare language and direction.
+  const arHtml = await (await fetch(`${base}/ar`)).text();
+  if (!/<html lang="ar" dir="rtl">/.test(arHtml)) fail('/ar served HTML lacks lang="ar" dir="rtl"');
+  const enHtml = await (await fetch(`${base}/en`)).text();
+  if (!/<html lang="en"/.test(enHtml)) fail('/en served HTML lacks lang="en"');
+
   await rpc('Network.enable');
   await rpc('Network.setBlockedURLs', {urls: ['*earthquake.usgs.gov*', '*webservices.ingv.it*', '*seismicportal.eu*']});
 
