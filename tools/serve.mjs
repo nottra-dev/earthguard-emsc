@@ -28,6 +28,7 @@ const server = createServer(async (request, response) => {
   let pathname;
   try { pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname); }
   catch { response.writeHead(400).end(); return; }
+  if (pathname === '/it' || pathname === '/en' || pathname === '/ar') pathname = '/index.html';
   if (pathname.endsWith('/')) pathname += 'index.html';
   const file = resolve(root, `.${pathname}`);
   if (file !== root && !file.startsWith(root + sep)) {

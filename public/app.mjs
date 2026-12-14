@@ -25,7 +25,9 @@ const CATALOGUES=['USGS','INGV','EMSC'];
 const get=k=>{try{return localStorage.getItem('earthguard.1.'+k)}catch{return null}};
 const put=(k,v)=>{try{v===null?localStorage.removeItem('earthguard.1.'+k):localStorage.setItem('earthguard.1.'+k,v);return true}catch{return false}};
 const asLang=v=>{if(v==='system'){const b=(navigator.language||'').split('-')[0];return LANGS.includes(b)?b:'it';}return LANGS.includes(v)?v:'it';};
+const pathLang=(location.pathname.split('/').filter(Boolean)[0]||'');
 let storedPref=get('lang')||'it';
+if(LANGS.includes(pathLang)){storedPref=pathLang;put('lang',storedPref);}
 let lang=asLang(storedPref), theme=get('theme')||'system', local=null, localMessage='', selected=null, rows=[], perPage=24, scoped=null;
 let catalog=CATALOGUES.includes(get('catalog'))?get('catalog'):'USGS';
 let order=get('order')==='magnitude'?'magnitude':'recent';
