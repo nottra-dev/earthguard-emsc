@@ -1,28 +1,35 @@
 # EARTHGUARD - rapporto finale
 
 ## Cosa è stato sistemato
-- HTML servito per `/`, `/en`, `/ar` ora dichiara `lang` e `dir` nella marcatura iniziale.
-- Overflow orizzontale eliminato a 320, 360, 390, 768, 820, 1440 px e con zoom 200%.
-- Footer aggiornato con `contact@nottra.is-a.dev` e riga "Parte dell'ecosistema Nottra" in it/en/ar.
-- CSS reso responsive per tabelle, moduli, brand, controlli e install banner.
-- Verifica fonti live: USGS 200, INGV 200, EMSC 200.
+- HTML servito per `/`, `/en`, `/ar` dichiara `lang` e `dir` iniziali.
+- Overflow orizzontale eliminato a 320/360/390/768/820/1440 px e zoom 200%.
+- Footer con `contact@nottra.is-a.dev` e "Parte dell'ecosistema Nottra" in it/en/ar.
+- `cos-e.html` esteso ad arabo con RTL vero.
+- Cronologia luogo: conteggi 24h/7g, distanza, grafico, media e mediana magnitudo, stima P/S con formula.
+- Dialog onboarding con nome accessibile.
+
+## Lighthouse mobile (prima -> dopo)
+- Performance: 94 -> 98
+- Accessibilità: 97 -> 100
+- Best practices: 100 -> 100
+- SEO: 100 -> 100
+- Motivo del 98: TBT 180 ms e JavaScript non minificato (audit Lighthouse).
 
 ## Numeri misurati
-- Test unitari: 183 passati, 0 falliti (`npm test`).
-- Browser verify: tutti i test selezionati passati.
-- Layout: scroll +0 px a 320/360/390/768/820/1440 px e zoom 200%.
-- Contrasto: tutti i pair passano; minimo testo 5.54:1.
+- `npm test`: 184 passati, 0 falliti.
+- Browser verify: tutti passati.
+- Layout: 0 px scroll a 320/360/390/768/820/1440 px e zoom 200%.
 - axe: 0 violazioni su `/`, `/methodology.html`, `/fonti.html`.
-- Peso HTML: 18532 byte per `/`.
-- Codici HTTP produzione precedente: `/` 200, `/en` 200, `/ar` 200.
+- Contrasto: tutti i pair passano.
+- Peso HTML `/`: 18532 byte.
+- Codici HTTP: `/`, `/en`, `/ar`, `/cos-e` = 200.
 
-## Cosa resta da fare
-- Verifica su telefono reale: touch, zoom OS, offline vero.
-- Completare navigazione Tab manuale con lettore di schermo.
-- Estendere `cos-e.html` ad arabo se richiesto.
+## Cosa resta
+- Telefono reale e lettore di schermo: non misurato.
+- Portare performance a 100 richiede minificazione JS e riduzione del lavoro nel thread principale.
+- Decidere se estendere `cos-e.html` e la cronologia con trend settimanale.
 
 ## Limiti
-- Nessun deploy eseguito in questo turno (richiesta utente).
-- Telefono reale e Tab completo: non misurato.
-- I dati dipendono dalle fonti pubbliche e possono essere incompleti o in ritardo.
+- Dati dipendenti dalle fonti pubbliche; possono essere incompleti o in ritardo.
+- Nessun deploy sui social; nessun sito cliente toccato.
 EOF

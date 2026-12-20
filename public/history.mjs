@@ -19,6 +19,7 @@ export function placeSeries(place, events, {limit = 60, now = Date.now()} = {}) 
   const last7d = near.filter(event => Number.isFinite(event.time) && event.time >= now - 7 * 24 * 60 * 60 * 1000).length;
   const selected = near.slice(-Math.max(1, limit));
   const magnitudes = selected.map(event => event.mag).filter(value => typeof value === 'number' && Number.isFinite(value));
+  const averageMag = magnitudes.length ? magnitudes.reduce((sum, value) => sum + value, 0) / magnitudes.length : null;
   return {
     place,
     events: selected,
@@ -30,6 +31,7 @@ export function placeSeries(place, events, {limit = 60, now = Date.now()} = {}) 
     minMag: magnitudes.length ? Math.min(...magnitudes) : null,
     maxMag: magnitudes.length ? Math.max(...magnitudes) : null,
     medianMag: median(magnitudes),
+    averageMag,
     start: selected.length ? selected[0].time : null,
     end: selected.length ? selected[selected.length - 1].time : null,
   };

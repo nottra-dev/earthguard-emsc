@@ -54,13 +54,14 @@
 <script>
 const I18N={
  it:{title:"Cos'è EARTHGUARD",line1:"EARTHGUARD mostra i terremoti pubblicati da USGS, INGV ed EMSC, in cataloghi separati.",line2:"I dati vengono dai servizi pubblici delle fonti scientifiche. Non prevede terremoti.",line3:"Non è un sistema di allarme ufficiale e non sostituisce le autorità locali.",openapp:"Apri l'app",feedback:"Scrivi cosa non funziona",installtitle:"Installa l'app",installintro:"3 passi su iPhone e su Android.",s1:"Apri il link in Safari o Chrome.",s2:"Tocca Condividi o il menu e scegli Aggiungi alla schermata Home.",s3:"Apri l'icona EARTHGUARD dalla schermata Home.",toggle:"EN"},
- en:{title:"What is EARTHGUARD",line1:"EARTHGUARD shows earthquakes published by USGS, INGV and EMSC, in separate catalogues.",line2:"Data comes from public scientific services. It does not predict earthquakes.",line3:"It is not an official alert system and does not replace local authorities.",openapp:"Open the app",feedback:"Report what does not work",installtitle:"Install the app",installintro:"3 steps on iPhone and Android.",s1:"Open the link in Safari or Chrome.",s2:"Tap Share or the menu and choose Add to Home Screen.",s3:"Open the EARTHGUARD icon from the Home Screen.",toggle:"IT"}
+ en:{title:"What is EARTHGUARD",line1:"EARTHGUARD shows earthquakes published by USGS, INGV and EMSC, in separate catalogues.",line2:"Data comes from public scientific services. It does not predict earthquakes.",line3:"It is not an official alert system and does not replace local authorities.",openapp:"Open the app",feedback:"Report what does not work",installtitle:"Install the app",installintro:"3 steps on iPhone and Android.",s1:"Open the link in Safari or Chrome.",s2:"Tap Share or the menu and choose Add to Home Screen.",s3:"Open the EARTHGUARD icon from the Home Screen.",toggle:"AR"},
+ ar:{title:"ما هو EARTHGUARD",line1:"يعرض EARTHGUARD الزلازل المنشورة من USGS و INGV و EMSC في كتالوجات منفصلة.",line2:"البيانات تأتي من خدمات علمية عامة. لا يتنبأ بالزلازل.",line3:"ليس نظام إنذار رسمياً ولا يحل محل السلطات المحلية.",openapp:"افتح التطبيق",feedback:"أبلغ عمّا لا يعمل",installtitle:"تثبيت التطبيق",installintro:"3 خطوات على iPhone و Android.",s1:"افتح الرابط في Safari أو Chrome.",s2:"اضغط مشاركة أو القائمة واختر إضافة إلى الشاشة الرئيسية.",s3:"افتح أيقونة EARTHGUARD من الشاشة الرئيسية.",toggle:"IT"}
 };
 function langFromUrl(){const p=new URLSearchParams(location.search);return p.get('lang');}
-function detect(){const q=langFromUrl();if(q==='en'||q==='it')return q;return (navigator.language||'it').toLowerCase().startsWith('it')?'it':'en';}
+function detect(){const q=langFromUrl();if(q==='en'||q==='it'||q==='ar')return q;const b=(navigator.language||'it').toLowerCase();if(b.startsWith('ar'))return'ar';if(b.startsWith('en'))return'en';return'it';}
 let lang=detect();
-function apply(){const d=I18N[lang];for(const k in d){const el=document.getElementById(k);if(el)el.textContent=d[k];}document.documentElement.lang=lang;document.getElementById('lang-toggle').textContent=d.toggle;}
-document.getElementById('lang-toggle').addEventListener('click',()=>{lang=lang==='it'?'en':'it';apply();});
+function apply(){const d=I18N[lang];for(const k in d){const el=document.getElementById(k);if(el)el.textContent=d[k];}document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';document.getElementById('lang-toggle').textContent=d.toggle;}
+document.getElementById('lang-toggle').addEventListener('click',()=>{lang=lang==='it'?'en':lang==='en'?'ar':'it';apply();});
 apply();
 </script>
 </body>

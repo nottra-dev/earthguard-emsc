@@ -14,6 +14,7 @@ test('the series stays inside the radius and threshold, sorted oldest to newest'
   assert.equal(series.minMag, 3);
   assert.equal(series.maxMag, 4);
   assert.equal(series.medianMag, 3.5);
+  assert.equal(series.averageMag, 3.5);
   assert.equal(series.start, 1000);
   assert.equal(series.end, 2000);
   assert.equal(placeSeries({...place, minMag: 3.5}, events).count, 2);

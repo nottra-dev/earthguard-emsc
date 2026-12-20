@@ -312,6 +312,7 @@ function drawHistory(){
   add('historyLast7d',String(series.last7d));
   add('historyMax',series.maxMag==null?t('notProvided'):num(series.maxMag));
   add('historyMedian',series.medianMag==null?t('notProvided'):num(series.medianMag));
+  add('historyAverage',series.averageMag==null?t('notProvided'):num(series.averageMag));
   add('historyRange',series.start==null?t('notProvided'):`${dt(series.start)} – ${dt(series.end)}`);
   body.append(dl);
   // Distance and estimated P/S arrival for the most recent event in the place.
