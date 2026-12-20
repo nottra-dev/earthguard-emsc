@@ -4,7 +4,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:var(--fs-base)/1.48 system-ui,sans-serif}
 a{color:var(--accent);text-underline-offset:.2em}
-button,input,select{font:inherit;min-height:44px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);padding:8px 12px;max-width:100%}
+button,input,select{font:inherit;min-height:44px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);padding:8px 12px;max-width:100%;min-width:0}
 button,a,.dot{transition:transform var(--motion) ease,opacity var(--motion) ease}
 button:active:not(:disabled){transform:translateY(1px)}
 button{cursor:pointer}
@@ -19,15 +19,18 @@ input[type=checkbox]{min-height:24px;width:24px;height:24px;accent-color:var(--a
 .frame{max-width:1360px;margin:auto;padding-inline:clamp(16px,4vw,52px)}
 header{background:var(--header);color:#fff}
 .top{min-height:76px;display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;align-items:center;padding-block:12px}
-.brand{display:flex;gap:12px;align-items:center}
+.brand{display:flex;gap:12px;align-items:center;flex-wrap:wrap;min-width:0}
+.brand small{overflow-wrap:anywhere;max-width:100%}
 .brand strong{letter-spacing:.13em}
 .brand small{display:block;color:#d2e6dc;font-size:12px}
 .controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.controls label{font-size:14px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;min-width:0}
+.controls label{font-size:14px;min-width:0}
+.controls select{max-width:100%;min-width:0;width:100%}
 .intro{padding:32px 0 24px;display:grid;gap:20px;align-items:end}
 .kicker{font:600 var(--fs-xs)/1.4 system-ui,sans-serif;letter-spacing:.07em;color:var(--accent)}
 h1{margin:0;font-size:var(--fs-lg);line-height:1.02;letter-spacing:-.055em}
-.intro p{margin:10px 0 0}
+.intro p,.intro h1{margin:10px 0 0;max-width:100%;overflow-wrap:anywhere}
 .method-link{font-size:14px}
 .feed{min-width:0;border-inline-start:3px solid var(--accent);padding-inline-start:12px}
 .feed p{margin:3px 0 7px;color:var(--muted);font-size:14px}
@@ -39,8 +42,10 @@ h1{margin:0;font-size:var(--fs-lg);line-height:1.02;letter-spacing:-.055em}
 .notice{margin:0 auto;max-width:1360px;padding:10px clamp(16px,4vw,52px);background:var(--info);border-block:1px solid var(--line);display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:14px}
 .filter{display:flex;gap:12px;align-items:end;flex-wrap:wrap;padding:12px 0;border-block:1px solid var(--line);margin-bottom:20px}
 .filter a{padding:10px 0}
-.filter label,#local label,#places label{display:grid;gap:4px;color:var(--muted);font-size:14px}
-.filter .range{min-width:210px;flex:1 1 210px}
+.filter label,#local label,#places label{display:grid;gap:4px;color:var(--muted);font-size:14px;min-width:0}
+.filter input,#local input,#places input{width:100%;min-width:0;max-width:100%}
+#local label,#places label{min-width:0;max-width:100%}
+.filter .range{min-width:min(100%,210px);flex:1 1 210px}
 .filter .range input{width:100%}
 .filter .range output{font-variant-numeric:tabular-nums;color:var(--ink)}
 .filter .check{grid-auto-flow:column;align-items:center;justify-content:start;gap:8px;color:var(--ink);min-height:44px}
@@ -51,7 +56,7 @@ h1{margin:0;font-size:var(--fs-lg);line-height:1.02;letter-spacing:-.055em}
 h2{font-size:var(--fs-md);margin:8px 0}
 h3{font-size:var(--fs-md);overflow-wrap:anywhere}
 #uncertainty h3,#revisions h3,#advisory h3{font-size:var(--fs-md);margin:16px 0 8px}
-.map-buttons{display:flex;gap:4px;padding-block:4px}
+.map-buttons{display:flex;gap:4px;padding-block:4px;flex-wrap:wrap}
 .map-buttons button{min-width:44px}
 .mapbox>svg{display:block;width:100%;background:var(--sea);touch-action:pan-y;aspect-ratio:2;cursor:grab;overflow:hidden}
 .mapbox>svg:active{cursor:grabbing}
@@ -100,8 +105,8 @@ dl{display:grid;grid-template-columns:minmax(115px,180px) 1fr;max-width:680px;ga
 dt{color:var(--muted)}
 dd{margin:0;overflow-wrap:anywhere}
 #local form,#places form{display:flex;align-items:end;flex-wrap:wrap;gap:12px}
-#local input,#places input{width:125px}
-#places input#place-name{width:200px}
+#local input,#places input{width:min(100%,125px)}
+#places input#place-name{width:min(100%,200px)}
 #place-minmag{width:100px}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .actions button{font-size:14px}
@@ -130,7 +135,7 @@ footer{margin-top:32px!important;padding-bottom:20px;font-size:13px;color:var(--
 .mapbox>svg{touch-action:none}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
-.filter .search{min-width:220px;flex:1 1 220px}
+.filter .search{min-width:min(100%,220px);flex:1 1 220px}
 .filter .search input{width:100%}
 .area-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .area-status{font-size:var(--fs-xs);color:var(--muted);max-width:44ch}
@@ -139,9 +144,10 @@ footer{margin-top:32px!important;padding-bottom:20px;font-size:13px;color:var(--
 #map.area-mode:active{cursor:crosshair}
 .compare-controls{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0}
 .compare-controls label{display:grid;gap:4px;color:var(--muted);font-size:var(--fs-sm)}
-.compare-controls select{min-width:240px;max-width:100%}
+.compare-controls select{min-width:min(100%,240px);max-width:100%}
 .table-scroll{overflow-x:auto;max-width:100%}
-.compare-table,.history-table{border-collapse:collapse;width:100%;min-width:520px;font-size:var(--fs-sm)}
+.compare-table,.history-table{border-collapse:collapse;width:100%;max-width:100%;min-width:min(100%,520px);table-layout:fixed;font-size:var(--fs-sm)}
+.compare-table td,.compare-table th,.history-table td,.history-table th{overflow-wrap:anywhere}
 .compare-table th,.compare-table td,.history-table th,.history-table td{border-bottom:1px solid var(--line);padding:8px;text-align:start;vertical-align:top}
 .compare-table thead th{color:var(--muted);font-weight:600}
 .compare-table tbody th{color:var(--muted);font-weight:500;white-space:nowrap}
@@ -174,6 +180,7 @@ main.frame{min-height:100vh}
 #source-name{display:inline-block;min-height:1.5em;vertical-align:top}
 #list{min-height:435px}
 .notice{position:fixed;inset-inline:0;bottom:0;z-index:6;margin:0;max-width:none;box-shadow:0 -2px 8px rgba(0,0,0,.2)}
+.install-banner{position:static!important;max-width:100%;width:100%!important;overflow-wrap:anywhere;box-sizing:border-box;white-space:normal}
 
 /* Install guide: three numbered columns from 750 px, single column below. */
 .install-grid{display:grid;gap:16px;margin-top:12px}
