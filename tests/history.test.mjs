@@ -47,3 +47,16 @@ test('a single event is centred and an empty series has no path', () => {
   assert.deepEqual(empty.points, []);
   assert.equal(empty.path, '');
 });
+
+test('placeSeries counts events in the last 24 hours and 7 days using now', () => {
+  const now = 10000;
+  const events = [
+    event('recent', now - 1000, 4),
+    event('day', now - 23 * 60 * 60 * 1000, 3),
+    event('week', now - 6 * 24 * 60 * 60 * 1000, 3.5),
+    event('old', now - 8 * 24 * 60 * 60 * 1000, 2.5),
+  ];
+  const series = placeSeries(place, events, {now});
+  assert.equal(series.last24h, 2);
+  assert.equal(series.last7d, 3);
+});

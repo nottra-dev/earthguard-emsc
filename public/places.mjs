@@ -85,6 +85,14 @@ export function markVisit(places, now = Date.now()) {
   return (parsePlaces({ version: PLACES_VERSION, places }) ?? []).map(place => ({ ...place, lastVisit: Math.max(place.lastVisit, now) }));
 }
 
+export function epicentralDistanceKm(place, event) {
+  if (!place || !event || !Number.isFinite(event.lat) || !Number.isFinite(event.lon)) return null;
+  const rad = Math.PI / 180;
+  const y = (event.lat - place.lat) * rad, x = (event.lon - place.lon) * rad;
+  const h = Math.sin(y / 2) ** 2 + Math.cos(place.lat * rad) * Math.cos(event.lat * rad) * Math.sin(x / 2) ** 2;
+  return 6371.0088 * 2 * Math.asin(Math.sqrt(Math.min(1, Math.max(0, h))));
+}
+
 export function eventsNear(place, events = []) {
   const rad = Math.PI / 180;
   return events.filter(event => {

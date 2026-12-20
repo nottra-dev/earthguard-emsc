@@ -6,7 +6,7 @@ import {strings,LANGS,isRTL,translate} from './i18n.mjs';
 import {normalizeUnit,safeTimeZone,formatDateTime,formatAge,formatDistance,formatDepth,formatNumber,formatDuration} from './format.mjs';
 import {provenance} from './uncertainty.mjs';
 import {REVISION_KEY,parseRevisionLog,emptyRevisionLog,recordSnapshot,entryFor} from './revisions.mjs';
-import {PLACES_KEY,parsePlaces,serialisePlaces,addPlace as addSavedPlace,removePlace as removeSavedPlace,unseenCount,eventsNear,notificationBatch} from './places.mjs';
+import {PLACES_KEY,parsePlaces,serialisePlaces,addPlace as addSavedPlace,removePlace as removeSavedPlace,unseenCount,eventsNear,notificationBatch,epicentralDistanceKm} from './places.mjs';
 import {advisoryFor} from './advisory.mjs';
 import {permalinkFor,parsePermalink,findEvent,exportJSON,exportCSV,exportFilename,csvFilename} from './export.mjs';
 import {bandFor,bandLabelKeys,clusterDiameter} from './mapbands.mjs';
@@ -303,15 +303,30 @@ function drawHistory(){
   panel.hidden=false;body.replaceChildren();
   const {at:now}=registerClock(S().snapshot,S().state);
   const inWindow=filterEvents(S().snapshot?.events??[],{hours:Number($('hours').value),now});
-  const series=placeSeries(place,inWindow);
+  const series=placeSeries(place,inWindow,{now});
   body.append(el('p',`${place.name} · ${t('historyHelp')} · ${catalog}`));
   if(!series.count){body.append(el('p',t('historyEmpty')));return;}
   const dl=el('dl');const add=(k,v)=>dl.append(el('dt',t(k)),el('dd',v));
   add('historyCount',String(series.count));
+  add('historyLast24h',String(series.last24h));
+  add('historyLast7d',String(series.last7d));
   add('historyMax',series.maxMag==null?t('notProvided'):num(series.maxMag));
   add('historyMedian',series.medianMag==null?t('notProvided'):num(series.medianMag));
   add('historyRange',series.start==null?t('notProvided'):`${dt(series.start)} – ${dt(series.end)}`);
   body.append(dl);
+  // Distance and estimated P/S arrival for the most recent event in the place.
+  const latest=series.events.length?series.events[series.events.length-1]:null;
+  const distanceKm=latest?epicentralDistanceKm(place,latest):null;
+  if(distanceKm!==null){
+    const est=arrivalEstimate({distanceKm,originTime:latest.time,now});
+    const block=el('div');block.className='history-place-waves';
+    const p=el('p');p.textContent=`${t('historyDistance')}: ${formatDistance(distanceKm,unit,lang)} · ${latest.name||latest.originalId}`;block.append(p);
+    if(est){
+      const q=el('p');q.textContent=`${t('historyWaveEstimate')}: P ${formatDuration(Math.max(0,est.pRemainingMs),lang)} · S ${formatDuration(Math.max(0,est.sRemainingMs),lang)}`;block.append(q);
+      const r=el('p');r.className='hint';r.textContent=t('historyWaveFormula');block.append(r);
+    }
+    body.append(block);
+  }
   const geo=chartGeometry(series);
   if(geo.points.length){
     const chart=svg('svg',{viewBox:`0 0 ${geo.width} ${geo.height}`,role:'img','aria-label':`${t('historyChart')} · ${place.name}`,'class':'history-chart'});
@@ -331,12 +346,13 @@ function drawHistory(){
   const wrap=el('div');wrap.className='table-scroll';
   const table=el('table');table.className='history-table';
   const head=el('thead'),headRow=el('tr');
-  for(const key of ['eventTime','mag','depth','source'])headRow.append(el('th',t(key)));
+    for(const key of ['eventTime','mag','depth','historyDistance','source'])headRow.append(el('th',t(key)));
   head.append(headRow);
   const tbody=el('tbody');
   for(const event of series.events.slice().reverse().slice(0,20)){
     const tr=el('tr');
-    tr.append(el('td',dt(event.time)),el('td',event.mag==null?t('notProvided'):`M ${num(event.mag)}`),el('td',event.depth==null?t('notProvided'):formatDepth(event.depth,unit,lang)),el('td',event.name||event.originalId));
+    const distance=epicentralDistanceKm(place,event);
+    tr.append(el('td',dt(event.time)),el('td',event.mag==null?t('notProvided'):`M ${num(event.mag)}`),el('td',event.depth==null?t('notProvided'):formatDepth(event.depth,unit,lang)),el('td',distance==null?t('notProvided'):formatDistance(distance,unit,lang)),el('td',event.name||event.originalId));
     tbody.append(tr);
   }
   table.append(head,tbody);wrap.append(table);body.append(wrap);

@@ -9,18 +9,22 @@ export function median(values) {
   return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
 }
 
-export function placeSeries(place, events, {limit = 60} = {}) {
+export function placeSeries(place, events, {limit = 60, now = Date.now()} = {}) {
   // History shows every event inside the radius; the magnitude threshold is a
   // notification preference, not a reason to hide the place's past.
   const near = eventsNear({...place, minMag: null}, events ?? [])
     .slice()
     .sort((a, b) => a.time - b.time || String(a.id).localeCompare(String(b.id)));
+  const last24h = near.filter(event => Number.isFinite(event.time) && event.time >= now - 24 * 60 * 60 * 1000).length;
+  const last7d = near.filter(event => Number.isFinite(event.time) && event.time >= now - 7 * 24 * 60 * 60 * 1000).length;
   const selected = near.slice(-Math.max(1, limit));
   const magnitudes = selected.map(event => event.mag).filter(value => typeof value === 'number' && Number.isFinite(value));
   return {
     place,
     events: selected,
     totalNear: near.length,
+    last24h,
+    last7d,
     count: selected.length,
     withMagnitude: magnitudes.length,
     minMag: magnitudes.length ? Math.min(...magnitudes) : null,
