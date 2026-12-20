@@ -198,7 +198,7 @@ main.frame{min-height:100vh}
 .onboard-card button{min-height:44px;padding:10px 16px}
 .bottom-nav{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:8px;background:var(--header)}
 .bottom-nav button{min-height:44px;color:#fff;background:transparent;border:0}
-.bottom-nav button.active{background:var(--accent);color:#fff}
+.bottom-nav button.active{background:var(--accent);color:var(--on-mark)}
 
 details.panel{border:1px solid var(--line);border-radius:8px;margin:12px 0;padding:8px}
 details.panel summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}

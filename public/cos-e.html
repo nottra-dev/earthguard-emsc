@@ -17,6 +17,7 @@
 <meta name="twitter:description" content="App gratuita che mostra i terremoti pubblicati da USGS, INGV ed EMSC.">
 <meta name="twitter:image" content="https://earthguard-one.vercel.app/og-image.png">
 <link rel="stylesheet" href="./style.css">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebApplication","name":"EARTHGUARD","url":"https://earthguard-one.vercel.app/","description":"App gratuita che mostra i terremoti pubblicati da USGS, INGV ed EMSC.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}
 </script>
@@ -26,7 +27,8 @@
 .about .actions{display:flex;gap:12px;flex-wrap:wrap}
 .about .actions a{min-height:44px;padding:10px 16px;border-radius:8px;text-decoration:none;display:inline-flex;align-items:center}
 .about .primary{background:#123c37;color:#fff}
-.about .secondary{border:1px solid #123c37;color:#123c37}
+.about .secondary{border:1px solid #123c37;color:#005c4d}
+@media(prefers-color-scheme:dark){.about .secondary{border-color:#9ce6d3;color:#9ce6d3}}
 .about ol{padding-left:20px;display:grid;gap:8px}
 .lang-toggle{position:fixed;top:12px;right:12px}
 </style>
