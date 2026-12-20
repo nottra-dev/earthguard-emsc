@@ -7,13 +7,20 @@
 - `cos-e.html` esteso ad arabo con RTL vero.
 - Cronologia luogo: conteggi 24h/7g, distanza, grafico, media e mediana magnitudo, stima P/S con formula.
 - Dialog onboarding con nome accessibile.
+- Build minifica JavaScript e CSS.
+- Contrasto del pulsante attivo e del link secondario corretto.
 
-## Lighthouse mobile (prima -> dopo)
-- Performance: 94 -> 98
-- Accessibilità: 97 -> 100
-- Best practices: 100 -> 100
-- SEO: 100 -> 100
-- Motivo del 98: TBT 180 ms e JavaScript non minificato (audit Lighthouse).
+## Lighthouse (mobile / desktop)
+Tutte le voci a 100.
+
+| Pagina | Mobile | Desktop |
+|---|---|---|
+| `/` | 100/100/100/100 | 100/100/100/100 |
+| `/en` | 100/100/100/100 | 100/100/100/100 |
+| `/ar` | 100/100/100/100 | 100/100/100/100 |
+| `/cos-e` | 100/100/100/100 | 100/100/100/100 |
+
+Ordine voci: prestazioni, accessibilità, best practice, SEO.
 
 ## Numeri misurati
 - `npm test`: 184 passati, 0 falliti.
@@ -26,8 +33,7 @@
 
 ## Cosa resta
 - Telefono reale e lettore di schermo: non misurato.
-- Portare performance a 100 richiede minificazione JS e riduzione del lavoro nel thread principale.
-- Decidere se estendere `cos-e.html` e la cronologia con trend settimanale.
+- Decidere se aggiungere il trend settimanale alla cronologia del luogo.
 
 ## Limiti
 - Dati dipendenti dalle fonti pubbliche; possono essere incompleti o in ritardo.
