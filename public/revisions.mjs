@@ -80,16 +80,21 @@ function trimSteps(steps) {
 export function recordSnapshot(log, events, now = Date.now()) {
   const next = parseRevisionLog(log) ?? emptyRevisionLog();
   let changedCount = 0;
+  // At most MAX_EVENTS records are kept (newest first by lastAt), so new
+  // entries beyond that count would be pruned in this same call anyway.
+  let created = 0;
   for (const event of events ?? []) {
     if (!event?.source || event.originalId == null) continue;
     const key = `${event.source}:${event.originalId}`;
-    const fields = snapshotFields(event);
     const entry = next.events[key];
     const at = Number.isFinite(now) ? now : Date.now();
     if (!entry) {
-      next.events[key] = { source: event.source, originalId: String(event.originalId), firstAt: at, lastAt: at, last: fields, steps: [] };
+      if (created >= MAX_EVENTS) continue;
+      next.events[key] = { source: event.source, originalId: String(event.originalId), firstAt: at, lastAt: at, last: snapshotFields(event), steps: [] };
+      created++;
       continue;
     }
+    const fields = snapshotFields(event);
     entry.lastAt = at;
     const changed = diffFields(entry.last, fields);
     if (!changed.length) continue;

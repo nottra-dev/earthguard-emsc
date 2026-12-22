@@ -135,7 +135,7 @@ try {
   console.log('PASS search filters the register');
 
   await select('catalog', 'EMSC');
-  await until(async () => (await value(`document.getElementById('source-name').textContent`)) === 'EMSC' && (await value(`document.getElementById('status').dataset.state`)) === 'fresh', 'EMSC fresh');
+  await until(async () => (await value(`document.getElementById('catalog').value`)) === 'EMSC' && (await value(`document.getElementById('status').dataset.state`)) === 'fresh', 'EMSC fresh');
   assert.match(requests.EMSC.at(-1), /minmag=4/);
   assert.match(requests.EMSC.at(-1), /limit=201/);
   assert.match(await text('#list strong'), /Synthetic EMSC region/);

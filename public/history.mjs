@@ -20,6 +20,26 @@ export function placeSeries(place, events, {limit = 60, now = Date.now()} = {}) 
   const selected = near.slice(-Math.max(1, limit));
   const magnitudes = selected.map(event => event.mag).filter(value => typeof value === 'number' && Number.isFinite(value));
   const averageMag = magnitudes.length ? magnitudes.reduce((sum, value) => sum + value, 0) / magnitudes.length : null;
+  const weeklyMap = new Map();
+  for (const event of selected) {
+    if (!Number.isFinite(event.mag) || !Number.isFinite(event.time)) continue;
+    const date = new Date(event.time);
+    const monday = new Date(date);
+    monday.setUTCDate(date.getUTCDate() - ((date.getUTCDay() + 6) % 7));
+    monday.setUTCHours(0, 0, 0, 0);
+    const key = monday.getTime();
+    const bucket = weeklyMap.get(key) || {start: key, magnitudes: []};
+    bucket.magnitudes.push(event.mag);
+    weeklyMap.set(key, bucket);
+  }
+  const weeklyTrend = [...weeklyMap.values()]
+    .map(bucket => ({
+      start: bucket.start,
+      end: bucket.start + 7 * 24 * 60 * 60 * 1000 - 1,
+      count: bucket.magnitudes.length,
+      average: bucket.magnitudes.reduce((sum, value) => sum + value, 0) / bucket.magnitudes.length,
+    }))
+    .sort((a, b) => a.start - b.start);
   return {
     place,
     events: selected,
@@ -32,6 +52,7 @@ export function placeSeries(place, events, {limit = 60, now = Date.now()} = {}) 
     maxMag: magnitudes.length ? Math.max(...magnitudes) : null,
     medianMag: median(magnitudes),
     averageMag,
+    weeklyTrend,
     start: selected.length ? selected[0].time : null,
     end: selected.length ? selected[selected.length - 1].time : null,
   };

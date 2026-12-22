@@ -211,3 +211,32 @@ body{padding-bottom:80px}
 
 #freshness.freshness.warn{background:#f5e7ba;color:#533608;padding:4px 8px;border-radius:6px}
 #freshness.freshness.danger{background:#f8d7da;color:#842029;padding:4px 8px;border-radius:6px}
+
+/* Design refresh: clearer hierarchy, restrained motion, no decorative gradients. */
+details.panel > summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 10px 0;
+  border-block-end: 1px solid var(--line);
+  list-style: none;
+}
+details.panel > summary::-webkit-details-marker { display: none; }
+details.panel > summary::after {
+  content: '+';
+  float: inline-end;
+  color: var(--accent);
+  font-weight: 700;
+}
+details.panel[open] > summary::after { content: '-'; }
+details.panel[open] > section { animation: panel-in var(--motion) ease; }
+@keyframes panel-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+button:hover:not(:disabled) { transform: translateY(-1px); }
+@media (prefers-reduced-motion: reduce) {
+  details.panel[open] > section { animation: none; }
+  button:hover:not(:disabled) { transform: none; }
+}
+.history-trend { margin: 8px 0 12px; padding-inline-start: 18px; color: var(--muted); font-size: var(--fs-sm); }
+.history-trend li { margin: 4px 0; font-variant-numeric: tabular-nums; }

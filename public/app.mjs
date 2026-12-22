@@ -21,6 +21,9 @@ import {cardModel,cardFilename} from './sharecard.mjs';
 import {VERSION,RELEASE} from './version.mjs';
 
 const $=id=>document.getElementById(id), NS='http://www.w3.org/2000/svg';
+// Yield to a new macrotask without timer throttling (hidden tabs clamp setTimeout).
+const nextTask=fn=>{const ch=new MessageChannel();ch.port1.onmessage=()=>{ch.port1.close();fn();};ch.port2.postMessage(0);};
+const yieldTask=()=>new Promise(resolve=>nextTask(resolve));
 const CATALOGUES=['USGS','INGV','EMSC'];
 const get=k=>{try{return localStorage.getItem('earthguard.1.'+k)}catch{return null}};
 const put=(k,v)=>{try{v===null?localStorage.removeItem('earthguard.1.'+k):localStorage.setItem('earthguard.1.'+k,v);return true}catch{return false}};
@@ -28,7 +31,7 @@ const asLang=v=>{if(v==='system'){const b=(navigator.language||'').split('-')[0]
 const pathLang=(location.pathname.split('/').filter(Boolean)[0]||'');
 let storedPref=get('lang')||'it';
 if(LANGS.includes(pathLang)){storedPref=pathLang;put('lang',storedPref);}
-let lang=asLang(storedPref), theme=get('theme')||'system', local=null, localMessage='', selected=null, rows=[], perPage=24, scoped=null;
+let lang=asLang(storedPref), theme=get('theme')||'system', local=null, localMessage='', selected=null, rows=[], perPage=12, scoped=null;
 let catalog=CATALOGUES.includes(get('catalog'))?get('catalog'):'USGS';
 let order=get('order')==='magnitude'?'magnitude':'recent';
 let unit=normalizeUnit(get('units')), timeZone=safeTimeZone(get('timezone'));
@@ -63,7 +66,7 @@ function tr(){
   document.documentElement.lang=lang;
   document.documentElement.dir=isRTL(lang)?'rtl':'ltr';
   document.title=translate('brandTitle');
-  $('language').value=storedPref;$('order').value=order;$('catalog').value=catalog;$('source-name').textContent=catalog;
+  $('language').value=storedPref;$('order').value=order;$('catalog').value=catalog;
   $('edition').textContent=t(catalog==='INGV'?'editionIngv':catalog==='EMSC'?'editionEmsc':'edition');
   $('intro').textContent=t(catalog==='INGV'?'introIngv':catalog==='EMSC'?'introEmsc':'intro');
   document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
@@ -253,6 +256,9 @@ function populateCompare(){
   const ids=new Set(records.map(event=>event.id));
   if(!ids.has(compareA))compareA=records[0]?.id??'';
   if(!ids.has(compareB)||compareB===compareA)compareB=records.find(event=>event.id!==compareA)?.id??'';
+  // Build the 2 x 300 option lists only when the compare panel is open.
+  const panel=$('compare'), open=panel?.closest('details')?.open===true;
+  if(!open)return;
   for(const [selectId,value] of [['compare-a',compareA],['compare-b',compareB]]){
     const host=$(selectId);host.replaceChildren();
     for(const event of records){const option=el('option',optionLabel(event));option.value=event.id;host.append(option);}
@@ -344,6 +350,18 @@ function drawHistory(){
     }
     body.append(chart);
   }
+  if(series.weeklyTrend?.length){
+    const trendTitle=el('h3',t('historyWeeklyTrend'));trendTitle.className='history-trend-title';body.append(trendTitle);
+    const trendList=el('ul');trendList.className='history-trend';
+    for(const bucket of series.weeklyTrend){
+      const item=el('li',`${dt(bucket.start)} – ${dt(bucket.end)}: M ${num(bucket.average)} (${bucket.count})`);
+      trendList.append(item);
+    }
+    body.append(trendList);
+    if(series.withMagnitude < 5){
+      const note=el('p',t('historyWeeklyFew'));note.className='hint';body.append(note);
+    }
+  }
   const wrap=el('div');wrap.className='table-scroll';
   const table=el('table');table.className='history-table';
   const head=el('thead'),headRow=el('tr');
@@ -377,16 +395,22 @@ function render(){
   if(area)rows=rows.filter(event=>boxContains(area,event));
   if(reviewedOnly)rows=rows.filter(e=>e.status==='reviewed');
   if(!rows.some(e=>e.id===selected))selected=null;
-  setStatuses();drawAreaStatus();drawBands();drawList();drawDetail();drawMap();drawWave();drawForecast();drawAdvice();drawPlaces();drawComparison();drawHistory();maybeNotify();
+  setStatuses();drawAreaStatus();drawBands();drawList();drawDetail();drawPlaces();drawComparison();drawHistory();maybeNotify();
+  const defer=()=>{drawMap();drawWave();drawForecast();drawAdvice();};
+  if(typeof requestAnimationFrame==='function')requestAnimationFrame(defer);else setTimeout(defer,0);
 }
 async function fetchUSGS(){
   const r=await fetch(FEED,{signal:AbortSignal.timeout(12000),credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer'});
   if(!r.ok){const hint=r.headers.get('Retry-After');const seconds=Number(hint);const delay=hint?(Number.isFinite(seconds)?seconds*1000:Date.parse(hint)-Date.now()):0;
     const e=new Error('Dati non disponibili');e.status=r.status;e.wait=r.status===429||r.status===503?Math.max(60000,Number.isFinite(delay)?delay:0):null;throw e;}
-  const raw=await r.json(), time=Date.now(), parsed=normalize(raw,time);
+  const rawText=await r.text(), time=Date.now();
+  let raw;try{raw=JSON.parse(rawText);}catch{throw new TypeError('Invalid feed JSON');}
+  // Split the large JSON parse and the normalisation into two macrotasks.
+  await yieldTask();
+  const parsed=normalize(raw,time);
   // Do not replace good data with an unusable batch or present retained data as a fresh fetch.
   if(parsed.invalid>0 && parsed.events.length===0)throw new Error('Feed contains no usable earthquake records');
-  return{parsed,raw,time};
+  return{parsed,raw,rawText,time};
 }
 async function fetchINGVCatalogue(){
   try{return{parsed:await fetchINGV()};}
@@ -415,12 +439,14 @@ async function loadCatalog(target=catalog){
     // A response whose window ends before the saved copy is older data, not a fresh fetch.
     if(store.snapshot&&windowEnd(got.parsed)<windowEnd(store.snapshot))throw new Error('Feed is older than saved data');
     store.snapshot=got.parsed;
-    put(cacheKeyFor(target),JSON.stringify(target==='USGS'?{raw:got.raw,time:got.time}:got.parsed));
-    const recorded=recordSnapshot(revisionLog,got.parsed.events??[],Date.now());
-    revisionLog=recorded.log;put(REVISION_KEY,JSON.stringify(revisionLog));
+    // For USGS the feed text is already JSON: embed it without re-serialising the whole payload.
+    const cacheValue=target==='USGS'&&got.rawText?`{"raw":${got.rawText},"time":${got.time}}`:JSON.stringify(target==='USGS'?{raw:got.raw,time:got.time}:got.parsed);
+    // Keep the large storage writes and revision bookkeeping out of the render task.
+    nextTask(()=>put(cacheKeyFor(target),cacheValue));
+    nextTask(()=>{const recorded=recordSnapshot(revisionLog,got.parsed.events??[],Date.now());revisionLog=recorded.log;put(REVISION_KEY,JSON.stringify(revisionLog));});
     store.failures=0;store.nextRequest=Date.now()+AUTO_REFRESH_MS;store.state='ready';
     if(target===catalog){scoped=null;if(!rows.some(e=>e.id===selected))selected=null;}
-    return{ok:true,catalog:target,changed:recorded.changed};
+    return{ok:true,catalog:target,changed:0};
   }catch(e){
     if(store.seq!==mySeq)return{stale:true,catalog:target};
     store.failures++;
@@ -431,7 +457,7 @@ async function loadCatalog(target=catalog){
   }
   finally{
     if(store.seq===mySeq)store.busy=false;
-    if(target===catalog)render();
+    if(target===catalog)nextTask(render);
   }
 }
 async function load(){return loadCatalog(catalog);}
@@ -706,6 +732,7 @@ $('search').addEventListener('input',e=>{
 });
 $('area-toggle').addEventListener('click',()=>{areaMode=!areaMode;if(areaMode)area=null;drawMap();render();});
 $('area-clear').addEventListener('click',()=>{area=null;areaMode=false;render();});
+$('compare').closest('details')?.addEventListener('toggle',()=>{if($('compare').closest('details').open)drawComparison();});
 $('compare-a').addEventListener('change',e=>{compareA=e.target.value;drawComparison();});
 $('compare-b').addEventListener('change',e=>{compareB=e.target.value;drawComparison();});
 $('history-close').addEventListener('click',()=>{historyPlace=null;$('history').hidden=true;});
@@ -735,7 +762,9 @@ addEventListener('pagehide',()=>{
 });
 const initialPermalink=parsePermalink(location.hash);
 if(initialPermalink&&CATALOGUES.includes(initialPermalink.source)){catalog=initialPermalink.source;put('catalog',catalog);}
-new ResizeObserver(drawMap).observe(map);tr();setTheme();syncControls();setLocalFields();render();
+new ResizeObserver(drawMap).observe(map);tr();setTheme();syncControls();setLocalFields();nextTask(render);
+// Intl warm-up: build the formatters while the feed is still loading, not during the first render.
+nextTask(()=>{dt(Date.now());formatAge(0,lang);formatDistance(1,unit,lang);formatDuration(1000,lang);});
 const initialPermalinkFound=initialPermalink?applyPermalink({announce:false}):false;
 load().then(()=>{updateOfflineStatus();if(initialPermalink&&!initialPermalinkFound)applyPermalink({announce:true});});
 addEventListener('hashchange',()=>applyPermalink());
@@ -813,10 +842,6 @@ if(!navigator.onLine)notice(t('swOffline'));
 }
 
 
-const onboard = document.getElementById('onboard');
-if (onboard && !localStorage.getItem('earthguard.1.onboarded')) onboard.hidden = false;
-const onboardStart = document.getElementById('onboard-start');
-if (onboardStart) onboardStart.addEventListener('click', () => { localStorage.setItem('earthguard.1.onboarded','1'); if (onboard) onboard.hidden = true; });
 
 // Simple bottom navigation.
 const bottomNav = document.querySelector('.bottom-nav');

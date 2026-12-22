@@ -97,7 +97,7 @@ try{
    ingvEvent(9001,{name:'Seeded Po Valley',lat:45.5,lon:9.2,mag:3.4}),
    ingvEvent(9002,{name:'Seeded Tuscany',lat:43.2,lon:11.8,mag:4.1}),
    ingvEvent(9003,{name:'Seeded Sicily',lat:37.5,lon:15.1,mag:5.2})]);
-  await openSaved(seed);assert.equal(await js('document.getElementById("source-name").textContent'),'INGV');
+  await openSaved(seed);assert.equal(await js('document.getElementById("catalog").value'),'INGV');
   assert.match(await read('#edition'),/INGV/);assert.deepEqual(await names(),['Seeded Po Valley','Seeded Tuscany','Seeded Sicily']);
   assert.match(await read('#count'),/: 3$/);assert.ok(await js('document.querySelectorAll(".mark").length>0'));
   assert.match(await read('#status'),/Saved copy/);assert.match(await read('#status'),/Time range ends at/);
