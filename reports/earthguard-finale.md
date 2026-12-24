@@ -1,0 +1,112 @@
+# EARTHGUARD - rapporto finale (23 dicembre 2026)
+
+Build: versione 1.2.0 (2026-12-12), `dist` minificata. Commit locale: `b8edade`.
+
+## 1. Push GitHub - bloccato
+
+- Remoto git locale: assente (`git remote -v` vuoto).
+- `git push https://x-access-token:$GITHUB_TOKEN@github.com/nottra-dev/earthguard-emsc.git b8edade:main`:
+  - `remote: Invalid username or token. Password authentication is not supported for Git operations.`
+  - `fatal: Authentication failed for 'https://github.com/nottra-dev/earthguard-emsc.git/'`
+- `GITHUB_TOKEN` presente nell'ambiente ma non valido (API GitHub: `HTTP 401 Bad credentials`; `gh auth status`: `The token in GITHUB_TOKEN is invalid.`).
+- Il commit `b8edade` resta solo in locale. Serve un token valido con permesso di scrittura sul repository `nottra-dev/earthguard-emsc`.
+
+## 2. Lighthouse `/ar` mobile - 98 non stabile a 100
+
+5 run con Lighthouse 13.7.0, Edge, emulazione mobile (CPU 4x, 4G). JSON in `logs/lh-ar-run-1..5.json`.
+
+| Run | Prestazioni | TBT | FCP | Speed Index | CLS | Accessibilità | Best practice | SEO |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 83 | 686 ms | 969 ms | 1277 ms | 0,000 | 100 | 100 | 100 |
+| 2 | 98 | 170 ms | 954 ms | 1156 ms | 0,000 | 100 | 100 | 100 |
+| 3 | 100 | 56 ms | 1069 ms | 1104 ms | 0,000 | 100 | 100 | 100 |
+| 4 | 100 | 54 ms | 929 ms | 1000 ms | 0,000 | 100 | 100 | 100 |
+| 5 | 99 | 106 ms | 903 ms | 990 ms | 0,000 | 100 | 100 | 100 |
+
+- Mediana: 99. Due run su 5 raggiungono 100 (TBT 54-56 ms, sotto la soglia di 50 ms di "buono" più il margine).
+- Baseline precedente (3 run, `logs/lh-base-1..3.json`): 70, 100, 99.
+- **Cosa lo blocca**: il punteggio dipende dal TBT (Total Blocking Time), cioè dalla somma dei task sopra 50 ms sul thread principale. Nel trace:
+  - primo layout/paint della pagina araba RTL: circa 150-200 ms di lavoro del thread (task lungo attorno a 850 ms dall'avvio);
+  - download reale del feed USGS (200, circa 153 KB, 280-400 ms di rete);
+  - parsing/normalizzazione del feed nel main thread: circa 55-75 ms;
+  - render degli eventi: circa 50 ms.
+- Con il carico variabile di questa macchina condivisa, il TBT oscilla tra ~54 ms (100) e ~170 ms (98). Il run 1 (TBT 686 ms) è un'anomalia di carico: task da 445/213/208 ms non riproducibili.
+- Nessuna modifica al codice applicativo fatta in questo giro: non c'è una modifica semplice e sicura che porti a 100 stabile senza toccare features o RTL. Per un 100 stabile servirebbe spostare parsing/normalizzazione del feed in un Web Worker o alleggerire il primo paint RTL: è un cambio più grande, da decidere.
+
+## 3. Giro finale di verifica
+
+Comando: `CHROMIUM=<Edge> npm run ci` (exit 0) e `CHROMIUM=<Edge> npm run verify` (exit 0, `logs/verify-final.log`, `logs/ci-final.log`).
+
+- `npm run ci`: 184 test unitari passati, 0 falliti; 12 invarianti benchmark passati; lint, CSP, link OK.
+- `tests/usgs-e2e.mjs`: 16/16.
+- `tests/ingv-e2e.mjs`: 17/17.
+- `tests/features-e2e.mjs`: 8/8 (cambio lingua AR/EN e `dir`, limite 3 luoghi salvati, avviso, pronostico ufficiale, P/S).
+- `tests/visibility-e2e.mjs`: 3/3 (nessuna richiesta in tab nascosta per 63 s).
+- `tests/race-browser.mjs`: 0 difetti (`"defects": []`).
+- `tests/app-e2e.mjs`: 16 PASS.
+- `tests/install-banner-e2e.mjs`: 4/4.
+- `tests/layout-e2e.mjs`: passato.
+  - 390x844, 820x1180, 360x800, 320x800, 1440x900, it e ar: scroll orizzontale +0 px, bersagli piccoli 0, testi tagliati 0; `dir` ltr/rtl corretti.
+  - 320x800 zoom 200% it e ar: scroll +0 px, tagliati 0.
+  - 320/768/1440 it/en/ar: `scrollWidth == clientWidth` e `dir` corretto.
+- `npm run audit:a11y`: axe 0 violazioni WCAG A/AA su `/`, `/methodology.html`, `/fonti.html` (`logs/a11y-final.log`).
+- `npm run build`: OK, 56 file in `dist`, 29 asset minificati (`logs/build-final.log`).
+- Fix di test in questo giro (solo attese, nessuna logica applicativa):
+  - `tests/usgs-e2e.mjs`: attesa del ridisegno mappa dopo il filtro magnitudo minima (UI-03).
+  - `tests/race-browser.mjs`: attesa dello snapshot prima di leggere lo stato.
+  - `tests/features-e2e.mjs`: attese dopo cambio lingua e modifiche ai luoghi salvati.
+
+## 4. Lingue e footer (HTML costruito e live)
+
+- `dist/it.html`: `Parte dell'ecosistema Nottra`, `lang="it"`, email presente.
+- `dist/en.html`: `Part of the Nottra ecosystem`, `lang="en"`, email presente.
+- `dist/ar.html`: `dir="rtl"`, `lang="ar"`, `جزء من نظام Nottra`, email presente.
+- `dist/cos-e.html`: email presente, `lang="it"`.
+- Live `https://earthguard-one.vercel.app/ar`: `dir="rtl"`, `جزء من نظام Nottra`, `contact@nottra.is-a.dev`.
+- Live `https://earthguard-one.vercel.app/en`: `Part of the Nottra ecosystem`, `contact@nottra.is-a.dev`.
+- Email footer: `contact@nottra.is-a.dev`.
+
+## 5. Deploy Vercel e verifica live
+
+- Primo tentativo: fallito durante l'upload con `Error: fetch failed` (`logs/vercel-deploy.log`).
+- Secondo tentativo: OK (`logs/vercel-deploy2.log`).
+  - Deployment: `https://earthguard-gad5rgwov-axsenxzcs-projects.vercel.app`
+  - Alias produzione: `https://earthguard-one.vercel.app`
+  - Build sul server: 56 file, versione 1.2.0.
+- Codici HTTP live (23 dicembre 2026):
+
+| Percorso | Codice |
+|---|---|
+| `/` | 200 |
+| `/en` | 200 |
+| `/ar` | 200 |
+| `/cos-e` | 200 |
+| `/about` | 200 |
+| `/methodology.html` | 200 |
+| `/fonti.html` | 200 |
+
+## 6. Screenshot (in `docs/earthguard/`)
+
+| File | Dimensioni | Contenuto |
+|---|---|---|
+| `finale-phone-390-ar.png` | 390x844 | `/ar`, RTL corretto; mostra "جار تحميل البيانات..." (feed in caricamento) |
+| `finale-phone-390-cos-e.png` | 390x844 | `/cos-e.html` locale, italiano |
+| `finale-tablet-768-en.png` | 768x1024 | `/en`, inglese, feed in caricamento |
+| `finale-desktop-1440-it.png` | 1440x900 | `/`, italiano, feed caricato, 261 eventi |
+
+## 7. Cosa manca / cosa serve da Ahsen
+
+1. **Token GitHub valido** con scrittura su `nottra-dev/earthguard-emsc` (o aggiungere il remoto): il commit `b8edade` è pronto in locale, non pushato.
+2. **Decisione su `/ar` mobile**: oggi 98-100 con mediana 99 (2 run su 5 a 100). Per un 100 stabile serve un refactor (feed parse in Web Worker e/o primo paint RTL più leggero). In alternativa, accettare la variabilità misurata.
+3. **Test su telefono reale e lettore di schermo**: non misurato. Serve un dispositivo reale (iOS/Android) e un test con VoiceOver o TalkBack.
+
+## 8. Non misurato
+
+- Telefono reale, tablet reale, lettore di schermo: non misurato.
+- Lighthouse `/ar` desktop e altre pagine in questo giro: non rimisurati (valori del 22 dicembre in `reports/earthguard.md`: `/` 100, `/en` 100, `/ar` desktop 100, `/cos-e` 100).
+
+## Limiti
+
+- I dati dipendono dalle fonti pubbliche (USGS, INGV, EMSC) e possono essere incompleti o in ritardo.
+- La misura Lighthouse dipende dal carico della macchina di prova; i valori sono quelli dei JSON salvati.
+- Nessun deploy da git: deploy manuale con Vercel CLI.

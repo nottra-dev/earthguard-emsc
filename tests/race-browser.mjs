@@ -42,7 +42,11 @@ try{
     window.__switch=k=>{const e=document.querySelector('#catalog');e.value=k;e.dispatchEvent(new Event('change'))};
     window.__complete=async(k,status=200)=>{const n=Date.now(), time=new Date(n-2000).toISOString();
       const body=k==='USGS'?JSON.stringify({type:'FeatureCollection',metadata:{generated:n,count:1},features:[{type:'Feature',id:'race-usgs',properties:{type:'earthquake',place:'SIMULATED-USGS',mag:4.5,magType:'mw',time:n-2000,updated:n,status:'reviewed'},geometry:{type:'Point',coordinates:[13,42,10]}}]}) : '#EventID|Time|Latitude|Longitude|Depth/Km|Author|MagType|Magnitude|EventLocationName|EventType'+String.fromCharCode(10)+'987654321|'+time+'|42|13|10|SIM|ML|4.1|SIMULATED-INGV|earthquake';
-      const r=pending[k];delete pending[k];r({status,ok:status===200,headers:new Headers({'Retry-After':'120'}),json:async()=>JSON.parse(body),text:async()=>body});await new Promise(r=>setTimeout(r,0));return __state();};
+      const r=pending[k];delete pending[k];r({status,ok:status===200,headers:new Headers({'Retry-After':'120'}),json:async()=>JSON.parse(body),text:async()=>body});
+      // The app saves the snapshot and renders in later tasks: wait for that visible effect.
+      const key=k==='USGS'?'usgs':'ingv',deadline=Date.now()+3000;
+      while(Date.now()<deadline){await new Promise(r=>setTimeout(r,10));const s=__state();if(status!==200||s[key]!==null)return s;}
+      return __state();};
   `});
   const state=()=>js('__state()');
   async function start(label){await rpc('Page.navigate',{url:`http://127.0.0.1:${server.address().port}/?${label}`});await until(async()=>{try{return (await state()).order.join()==='USGS';}catch{return false;}},'initial USGS');record(label+' / USGS pending',await state());await js('__switch("INGV")');const s=record(label+' / both pending',await state());assert.deepEqual(s.order,['USGS','INGV']);assert.equal(s.refreshDisabled,true);}

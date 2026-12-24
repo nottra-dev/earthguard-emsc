@@ -108,10 +108,12 @@ try {
     for (const label of ['Indoors', 'Outdoors', 'In a car', 'After the shaking']) assert.ok(body.includes(label), `missing ${label}`);
     assert.equal(await js(`document.getElementById('advice-toggle').getAttribute('aria-expanded')`), 'true');
     await select('language', 'ar');
+    await until(async () => (await js(`document.documentElement.dir`)) === 'rtl' && /في الداخل/.test(await text('#advice-body')), 'Arabic safety sheet');
     assert.equal(await js(`document.documentElement.dir`), 'rtl');
     assert.match(await text('#advice-body'), /في الداخل/);
     assert.equal(await js(`document.getElementById('language').value`), 'ar');
     await select('language', 'en');
+    await until(async () => (await js(`document.documentElement.dir`)) === 'ltr' && /Indoors/.test(await text('#advice-body')), 'English safety sheet');
     assert.equal(await js(`document.documentElement.dir`), 'ltr');
   });
 
@@ -159,11 +161,13 @@ try {
     };
     await js(`document.getElementById('hours').value=168;document.getElementById('hours').dispatchEvent(new Event('change',{bubbles:true}))`);
     await add('Home', 179.9, 51.6);
+    await until(async () => (await js(`document.querySelectorAll('#places-list > li').length`)) === 1 && /Events in the radius/.test(await text('#places-list')), 'saved place list');
     assert.equal(await js(`document.querySelectorAll('#places-list > li').length`), 1);
     assert.match(await text('#places-list'), /Events in the radius/);
     await add('Work', 13.4, 42.5);
     await add('Third', 12.5, 41.9);
     await add('Fourth', 12.6, 41.8);
+    await until(async () => (await js(`document.querySelectorAll('#places-list > li').length`)) === 3 && /limit of 3 places/i.test(await text('#places-status')), 'place limit notice');
     assert.equal(await js(`document.querySelectorAll('#places-list > li').length`), 3);
     assert.match(await text('#places-status'), /limit of 3 places/i);
     assert.ok(await js(`JSON.parse(localStorage.getItem('earthguard.1.places')).places.length===3`));

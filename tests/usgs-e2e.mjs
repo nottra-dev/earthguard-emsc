@@ -133,7 +133,7 @@ try{
  await check('UI-03 time and magnitude filters change exact results and map',async()=>{
   await select('hours',1);assert.deepEqual(await names(),expected.slice(0,3));
   await select('minimum',4.5);assert.deepEqual(await names(),['Near','Far']);
-  await select('minimum',6);assert.deepEqual(await names(),[]);assert.match(await read('#count'),/: 0$/);assert.equal(await js(`document.querySelectorAll('.mark').length`),0);
+  await select('minimum',6);assert.deepEqual(await names(),[]);assert.match(await read('#count'),/: 0$/);await until(()=>js(`document.querySelectorAll('.mark').length===0`),'map redraw after minimum filter');assert.equal(await js(`document.querySelectorAll('.mark').length`),0);
   await select('hours',168);assert.deepEqual(await names(),['26 hours old']);
   await select('minimum','');assert.deepEqual(await names(),[...expected,'26 hours old']);
  });
