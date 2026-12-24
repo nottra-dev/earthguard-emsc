@@ -2,7 +2,17 @@
 
 Build: versione 1.2.0 (2026-12-12), `dist` minificata. Commit locale: `b8edade`.
 
-## 1. Push GitHub - bloccato (repository non trovato)
+## 1. Push GitHub - bloccato (token in sola lettura)
+
+- 24 dicembre 2026, tentativo dopo la creazione del repo `nottra-dev/earthguard-emsc`:
+  - Il repository esiste: pubblico, branch `main` con un solo commit `f8bce28 Initial commit` (file `README.md`), storia non collegata a quella locale.
+  - L'API con il token vede il repo e i permessi dell'utente `nottra-dev` come `admin` e `push`.
+  - `git push origin main` con il token: `remote: Permission to nottra-dev/earthguard-emsc.git denied to nottra-dev.` e `fatal: unable to access 'https://github.com/nottra-dev/earthguard-emsc.git/': The requested URL returned error: 403` (exit 128). Stesso errore con nome utente `x-access-token` e con `nottra-dev`.
+  - Prova di scrittura via API (`POST /repos/nottra-dev/earthguard-emsc/git/refs`): `HTTP 403`, body `{"message":"Resource not accessible by personal access token"}`. Il token e un personal access token in sola lettura sul contenuto: non puo fare push.
+- Il push non e stato eseguito. I commit `b8edade`, `7148897`, `aaeba61`, `b90a8ae`, `2a0f598` restano solo in locale.
+- Dopo un token con permesso di scrittura serve anche scegliere tra: (a) `git push --force origin main` (sovrascrive il commit `Initial commit` con solo `README.md` del remoto) oppure (b) unire `origin/main` nella `main` locale (storia non collegata, conflitto su `README.md`).
+
+### Storico tentativi precedenti
 
 - Remoto `origin` configurato: `https://github.com/nottra-dev/earthguard-emsc.git` (fetch e push).
 - 24 dicembre 2026, primo tentativo: il file `C:\Users\anelk\Desktop\nottra-github-token.txt` era vuoto (0 byte).
@@ -108,9 +118,10 @@ Comando: `CHROMIUM=<Edge> npm run ci` (exit 0) e `CHROMIUM=<Edge> npm run verify
 
 ## 7. Cosa manca / cosa serve da Ahsen
 
-1. **Repository GitHub**: creare a mano `nottra-dev/earthguard-emsc` su GitHub (privato) e dare al token accesso con permesso di scrittura, oppure creare un token con il permesso di amministrazione dei repository. Oggi il token da `HTTP 403 Resource not accessible by personal access token`. Poi ripetere il push di `main` (commit `b8edade`, `7148897`, `aaeba61`).
-2. **Test su telefono reale e lettore di schermo**: non misurato. Serve un dispositivo reale (iOS/Android) e un test con VoiceOver o TalkBack.
-3. **`/ar` mobile**: deciso da Ahsen di accettare 98-100 (mediana 99); nessuna azione.
+1. **Token GitHub con permesso di scrittura**: il token attuale legge il repo ma non scrive (`HTTP 403 Resource not accessible by personal access token`). Serve un token con Contents = Read and write su `nottra-dev/earthguard-emsc` (o un classic token con scope `repo`). Poi ripetere il push di `main` (commit `b8edade`, `7148897`, `aaeba61`, `b90a8ae`, `2a0f598`).
+2. **Storia del remoto**: `origin/main` ha `Initial commit` con solo `README.md`, senza storia in comune con la `main` locale. Scegliere se sovrascriverlo con `--force` o unirlo.
+3. **Test su telefono reale e lettore di schermo**: non misurato. Serve un dispositivo reale (iOS/Android) e un test con VoiceOver o TalkBack.
+4. **`/ar` mobile**: deciso da Ahsen di accettare 98-100 (mediana 99); nessuna azione.
 
 ## 8. Non misurato
 
