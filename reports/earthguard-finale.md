@@ -2,14 +2,16 @@
 
 Build: versione 1.2.0 (2026-12-12), `dist` minificata. Commit locale: `b8edade`.
 
-## 1. Push GitHub - bloccato
+## 1. Push GitHub - bloccato (token nuovo non utilizzabile)
 
-- Remoto git locale: assente (`git remote -v` vuoto).
-- `git push https://x-access-token:$GITHUB_TOKEN@github.com/nottra-dev/earthguard-emsc.git b8edade:main`:
+- Remoto `origin` configurato: `https://github.com/nottra-dev/earthguard-emsc.git` (fetch e push).
+- 24 dicembre 2026: letto il file `C:\Users\anelk\Desktop\nottra-github-token.txt`. Il file esiste ma e vuoto (0 byte): nessun token dentro. Il push non e stato eseguito e il token non e stato scritto in nessun log.
+- `git ls-remote origin` senza credenziali valide:
   - `remote: Invalid username or token. Password authentication is not supported for Git operations.`
   - `fatal: Authentication failed for 'https://github.com/nottra-dev/earthguard-emsc.git/'`
 - `GITHUB_TOKEN` presente nell'ambiente ma non valido (API GitHub: `HTTP 401 Bad credentials`; `gh auth status`: `The token in GITHUB_TOKEN is invalid.`).
-- Il commit `b8edade` resta solo in locale. Serve un token valido con permesso di scrittura sul repository `nottra-dev/earthguard-emsc`.
+- I commit `b8edade` e `7148897` restano solo in locale. Serve un token valido con permesso di scrittura su `nottra-dev/earthguard-emsc`, salvato in quel file (con solo il token dentro).
+- Dopo il push: verificare con `git ls-remote origin refs/heads/main` che il remoto abbia `7148897`.
 
 ## 2. Lighthouse `/ar` mobile - 98 non stabile a 100
 
@@ -31,7 +33,8 @@ Build: versione 1.2.0 (2026-12-12), `dist` minificata. Commit locale: `b8edade`.
   - parsing/normalizzazione del feed nel main thread: circa 55-75 ms;
   - render degli eventi: circa 50 ms.
 - Con il carico variabile di questa macchina condivisa, il TBT oscilla tra ~54 ms (100) e ~170 ms (98). Il run 1 (TBT 686 ms) è un'anomalia di carico: task da 445/213/208 ms non riproducibili.
-- Nessuna modifica al codice applicativo fatta in questo giro: non c'è una modifica semplice e sicura che porti a 100 stabile senza toccare features o RTL. Per un 100 stabile servirebbe spostare parsing/normalizzazione del feed in un Web Worker o alleggerire il primo paint RTL: è un cambio più grande, da decidere.
+- Nessuna modifica al codice applicativo fatta in questo giro: non c'è una modifica semplice e sicura che porti a 100 stabile senza toccare features o RTL.
+- **Decisione di Ahsen (24 dicembre 2026): accettare `/ar` mobile tra 98 e 100 (mediana 99). Nessun refactor RTL e nessun Web Worker; il codice resta come sta.**
 
 ## 3. Giro finale di verifica
 
@@ -96,9 +99,9 @@ Comando: `CHROMIUM=<Edge> npm run ci` (exit 0) e `CHROMIUM=<Edge> npm run verify
 
 ## 7. Cosa manca / cosa serve da Ahsen
 
-1. **Token GitHub valido** con scrittura su `nottra-dev/earthguard-emsc` (o aggiungere il remoto): il commit `b8edade` è pronto in locale, non pushato.
-2. **Decisione su `/ar` mobile**: oggi 98-100 con mediana 99 (2 run su 5 a 100). Per un 100 stabile serve un refactor (feed parse in Web Worker e/o primo paint RTL più leggero). In alternativa, accettare la variabilità misurata.
-3. **Test su telefono reale e lettore di schermo**: non misurato. Serve un dispositivo reale (iOS/Android) e un test con VoiceOver o TalkBack.
+1. **Token GitHub valido**: il file `C:\Users\anelk\Desktop\nottra-github-token.txt` è vuoto (0 byte). Salvare il token nel file e ripetere il push di `main` (commit `b8edade` e `7148897`).
+2. **Test su telefono reale e lettore di schermo**: non misurato. Serve un dispositivo reale (iOS/Android) e un test con VoiceOver o TalkBack.
+3. **`/ar` mobile**: deciso da Ahsen di accettare 98-100 (mediana 99); nessuna azione.
 
 ## 8. Non misurato
 
