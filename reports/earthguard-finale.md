@@ -2,16 +2,21 @@
 
 Build: versione 1.2.0 (2026-12-12), `dist` minificata. Commit locale: `b8edade`.
 
-## 1. Push GitHub - bloccato (token nuovo non utilizzabile)
+## 1. Push GitHub - bloccato (repository non trovato)
 
 - Remoto `origin` configurato: `https://github.com/nottra-dev/earthguard-emsc.git` (fetch e push).
-- 24 dicembre 2026: letto il file `C:\Users\anelk\Desktop\nottra-github-token.txt`. Il file esiste ma e vuoto (0 byte): nessun token dentro. Il push non e stato eseguito e il token non e stato scritto in nessun log.
-- `git ls-remote origin` senza credenziali valide:
-  - `remote: Invalid username or token. Password authentication is not supported for Git operations.`
-  - `fatal: Authentication failed for 'https://github.com/nottra-dev/earthguard-emsc.git/'`
-- `GITHUB_TOKEN` presente nell'ambiente ma non valido (API GitHub: `HTTP 401 Bad credentials`; `gh auth status`: `The token in GITHUB_TOKEN is invalid.`).
-- I commit `b8edade` e `7148897` restano solo in locale. Serve un token valido con permesso di scrittura su `nottra-dev/earthguard-emsc`, salvato in quel file (con solo il token dentro).
-- Dopo il push: verificare con `git ls-remote origin refs/heads/main` che il remoto abbia `7148897`.
+- 24 dicembre 2026, primo tentativo: il file `C:\Users\anelk\Desktop\nottra-github-token.txt` era vuoto (0 byte).
+- 24 dicembre 2026, secondo tentativo: il file contiene un token (93 caratteri). Il token e valido: l'API GitHub risponde con l'utente `nottra-dev`. Il token non e stato scritto in nessun log.
+- Push eseguito con il token:
+  - `remote: Repository not found.`
+  - `fatal: repository 'https://github.com/nottra-dev/earthguard-emsc.git' not found`
+  - exit code 128.
+- Controlli API con lo stesso token:
+  - `GET /repos/nottra-dev/earthguard-emsc`: `HTTP 404 Not Found`.
+  - Repository accessibili dal token (`GET /user/repos`): 19, nessuno chiamato `earthguard-emsc`.
+  - `https://api.github.com/repos/nottra-dev/earthguard-emsc` senza token: `HTTP 404` (il repository non e pubblico).
+- Conclusione: il repository `nottra-dev/earthguard-emsc` non esiste oppure il token non ha accesso a quel repository. Il push non e stato eseguito.
+- I commit `b8edade`, `7148897` e `aaeba61` restano solo in locale.
 
 ## 2. Lighthouse `/ar` mobile - 98 non stabile a 100
 
@@ -99,7 +104,7 @@ Comando: `CHROMIUM=<Edge> npm run ci` (exit 0) e `CHROMIUM=<Edge> npm run verify
 
 ## 7. Cosa manca / cosa serve da Ahsen
 
-1. **Token GitHub valido**: il file `C:\Users\anelk\Desktop\nottra-github-token.txt` è vuoto (0 byte). Salvare il token nel file e ripetere il push di `main` (commit `b8edade` e `7148897`).
+1. **Repository GitHub**: creare `nottra-dev/earthguard-emsc` su GitHub (oggi risponde 404) oppure dare al token accesso a quel repository con permesso di scrittura. Poi ripetere il push di `main` (commit `b8edade`, `7148897`, `aaeba61`).
 2. **Test su telefono reale e lettore di schermo**: non misurato. Serve un dispositivo reale (iOS/Android) e un test con VoiceOver o TalkBack.
 3. **`/ar` mobile**: deciso da Ahsen di accettare 98-100 (mediana 99); nessuna azione.
 
