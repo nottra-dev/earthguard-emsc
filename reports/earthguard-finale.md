@@ -15,7 +15,11 @@ Build: versione 1.2.0 (2026-12-12), `dist` minificata. Commit locale: `b8edade`.
   - `GET /repos/nottra-dev/earthguard-emsc`: `HTTP 404 Not Found`.
   - Repository accessibili dal token (`GET /user/repos`): 19, nessuno chiamato `earthguard-emsc`.
   - `https://api.github.com/repos/nottra-dev/earthguard-emsc` senza token: `HTTP 404` (il repository non e pubblico).
-- Conclusione: il repository `nottra-dev/earthguard-emsc` non esiste oppure il token non ha accesso a quel repository. Il push non e stato eseguito.
+- 24 dicembre 2026, tentativo di creare il repository con lo stesso token:
+  - Ricerca tra i 19 repository accessibili (nome e descrizione): nessun repo EARTHGUARD/EMSC con un altro nome.
+  - `POST /orgs/nottra-dev/repos` con `{"name":"earthguard-emsc","private":true,"description":"EARTHGUARD/EMSC site"}`: `HTTP 404 Not Found`, body `{"message":"Not Found"}`. `GET /orgs/nottra-dev` risponde 404 e `GET /user/orgs` elenca 0 organizzazioni: `nottra-dev` e l'account utente del token, non un'organizzazione.
+  - `POST /user/repos` con lo stesso body (stesso nome `nottra-dev/earthguard-emsc`): `HTTP 403`, body `{"message":"Resource not accessible by personal access token"}`. Il token non ha il permesso per creare repository.
+- Conclusione: il repository `nottra-dev/earthguard-emsc` non esiste e il token non puo crearlo. Il push non e stato eseguito.
 - I commit `b8edade`, `7148897` e `aaeba61` restano solo in locale.
 
 ## 2. Lighthouse `/ar` mobile - 98 non stabile a 100
@@ -104,7 +108,7 @@ Comando: `CHROMIUM=<Edge> npm run ci` (exit 0) e `CHROMIUM=<Edge> npm run verify
 
 ## 7. Cosa manca / cosa serve da Ahsen
 
-1. **Repository GitHub**: creare `nottra-dev/earthguard-emsc` su GitHub (oggi risponde 404) oppure dare al token accesso a quel repository con permesso di scrittura. Poi ripetere il push di `main` (commit `b8edade`, `7148897`, `aaeba61`).
+1. **Repository GitHub**: creare a mano `nottra-dev/earthguard-emsc` su GitHub (privato) e dare al token accesso con permesso di scrittura, oppure creare un token con il permesso di amministrazione dei repository. Oggi il token da `HTTP 403 Resource not accessible by personal access token`. Poi ripetere il push di `main` (commit `b8edade`, `7148897`, `aaeba61`).
 2. **Test su telefono reale e lettore di schermo**: non misurato. Serve un dispositivo reale (iOS/Android) e un test con VoiceOver o TalkBack.
 3. **`/ar` mobile**: deciso da Ahsen di accettare 98-100 (mediana 99); nessuna azione.
 
