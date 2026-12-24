@@ -4,7 +4,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function port(){const s=createServer();await new Promise(r=>s.listen(0,'127.0.0.1',r));const p=s.address().port;await new Promise(r=>s.close(r));return p;}
 const webPort=await port(), debugPort=await port(), dir=await mkdtemp(join(tmpdir(),'earthguard-'));
 const root=`http://127.0.0.1:${webPort}/`, debug=`http://127.0.0.1:${debugPort}`;
-const server=spawn('python',['-m','http.server',String(webPort),'--bind','127.0.0.1','--directory','public'],{stdio:'ignore'});
+const server=spawn(process.execPath,['tools/serve.mjs','public'],{env:{...process.env,PORT:String(webPort)},stdio:'ignore'});
 const chrome=spawn(process.env.CHROMIUM||'chromium',['--headless','--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--no-proxy-server',`--user-data-dir=${dir}`,`--remote-debugging-port=${debugPort}`,'about:blank'],{stdio:'ignore'});
 let ws;
 async function until(fn,name){for(let i=0;i<100;i++){try{const x=await fn();if(x)return x;}catch{} await wait(75)}throw new Error(`Timed out: ${name}`);}

@@ -9,6 +9,7 @@
     "node": ">=24 <25"
   },
   "scripts": {
+    "setup": "node tools/setup.mjs",
     "serve": "node tools/serve.mjs",
     "start": "node tools/serve.mjs",
     "test": "node tests/verify.mjs",

@@ -18,7 +18,7 @@ async function freePort() {
 const webPort = await freePort(), debugPort = await freePort();
 const root = `http://127.0.0.1:${webPort}/`, debug = `http://127.0.0.1:${debugPort}`;
 const dir = await mkdtemp(join(tmpdir(), 'earthguard-app-'));
-const server = spawn('python', ['-m', 'http.server', String(webPort), '--bind', '127.0.0.1', '--directory', 'public'], {stdio: 'ignore'});
+const server = spawn(process.execPath, ['tools/serve.mjs', 'public'], {env: {...process.env, PORT: String(webPort)}, stdio: 'ignore'});
 const chrome = spawn(process.env.CHROMIUM || 'chromium', ['--headless', '--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu', '--no-proxy-server', `--user-data-dir=${dir}`, `--remote-debugging-port=${debugPort}`, 'about:blank'], {stdio: 'ignore'});
 
 const now = Date.now();

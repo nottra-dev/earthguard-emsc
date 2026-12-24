@@ -7,9 +7,8 @@ licence (see [CREDITS.md](CREDITS.md)).
 
 ```sh
 node --version        # must be >=24 <25
-npm ci
+npm run setup         # install, build, ci, verify and axe in one command
 npm run serve         # http://127.0.0.1:8787/
-node --test tests/*.test.mjs
 ```
 
 Before a pull request, run:

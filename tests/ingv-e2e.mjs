@@ -20,7 +20,7 @@ async function until(fn,name){for(let i=0;i<400;i++){if(await fn())return;await 
 async function port(){const s=createServer();await new Promise(r=>s.listen(0,'127.0.0.1',r));const p=s.address().port;await new Promise(r=>s.close(r));return p;}
 const webPort=await port(),debugPort=await port(),dir=await mkdtemp(join(tmpdir(),'earthguard-ingv-'));
 const root=`http://127.0.0.1:${webPort}/`,debug=`http://127.0.0.1:${debugPort}`;
-const server=spawn('python',['-m','http.server',String(webPort),'--bind','127.0.0.1','--directory','public'],{stdio:'ignore'});
+const server=spawn(process.execPath,['tools/serve.mjs','public'],{env:{...process.env,PORT:String(webPort)},stdio:'ignore'});
 const chrome=spawn(process.env.CHROMIUM||'chromium',['--headless','--no-sandbox','--disable-dev-shm-usage','--disable-gpu',...(liveOnly?[]:['--no-proxy-server']),`--user-data-dir=${dir}`,`--remote-debugging-port=${debugPort}`,'about:blank'],{stdio:'ignore'});
 let ws,passed=0,failed=0,skipped=0;
 const check=async(name,fn)=>{try{await fn();passed++;console.log(`PASS ${name}`);}catch(e){failed++;console.log(`FAIL ${name}: ${e.message.replace(/\n/g,' ')}`);}};

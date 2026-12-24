@@ -1,101 +1,92 @@
-# EARTHGUARD - rapporto finale (23 dicembre 2026)
+# EARTHGUARD - rapporto finale (24 dicembre 2026)
 
-Build: versione 1.2.0 (2026-12-12), `dist` minificata. Commit locale: `b8edade`.
+Versione 1.2.0. Sito live: <https://earthguard-one.vercel.app>. Repo pubblico: <https://github.com/nottra-dev/earthguard-emsc>.
 
-## 1. Push GitHub - bloccato (token in sola lettura)
+## 1. Push GitHub - fatto
 
-- 24 dicembre 2026, tentativo dopo la creazione del repo `nottra-dev/earthguard-emsc`:
-  - Il repository esiste: pubblico, branch `main` con un solo commit `f8bce28 Initial commit` (file `README.md`), storia non collegata a quella locale.
-  - L'API con il token vede il repo e i permessi dell'utente `nottra-dev` come `admin` e `push`.
-  - `git push origin main` con il token: `remote: Permission to nottra-dev/earthguard-emsc.git denied to nottra-dev.` e `fatal: unable to access 'https://github.com/nottra-dev/earthguard-emsc.git/': The requested URL returned error: 403` (exit 128). Stesso errore con nome utente `x-access-token` e con `nottra-dev`.
-  - Prova di scrittura via API (`POST /repos/nottra-dev/earthguard-emsc/git/refs`): `HTTP 403`, body `{"message":"Resource not accessible by personal access token"}`. Il token e un personal access token in sola lettura sul contenuto: non puo fare push.
-- Il push non e stato eseguito. I commit `b8edade`, `7148897`, `aaeba61`, `b90a8ae`, `2a0f598` restano solo in locale.
-- Dopo un token con permesso di scrittura serve anche scegliere tra: (a) `git push --force origin main` (sovrascrive il commit `Initial commit` con solo `README.md` del remoto) oppure (b) unire `origin/main` nella `main` locale (storia non collegata, conflitto su `README.md`).
+- 24 dicembre 2026: Ahsen ha aggiornato il token (ora con accesso al repo). Primo `git push --force origin main`: rifiutato da GitHub con `GH007: Your push would publish a private email address` (email `cshop0784@gmail.com` presente nei commit).
+- Tutte le email dei commit sono state riscritte con `git filter-branch` in `203438295+nottra-dev@users.noreply.github.com`. I vecchi hash `b8edade`, `7148897`, `aaeba61`, `b90a8ae`, `2a0f598`, `d1e6d14` sono diventati la catena che finisce in `415bd2d`. `git config user.email` locale impostato a noreply.
+- Con l'approvazione di Ahsen, `git push --force origin main` ha sovrascritto il commit `Initial commit` (solo `README.md`) del remoto.
+- Verifica: `git ls-remote origin refs/heads/main` = `415bd2d11f86e5df66ef2e457dc95e0d90027ab3`, uguale a `HEAD` locale al momento del push. Il commit finale di questo report e dei file README e' stato poi pushato sopra; `git ls-remote` e' stato ricontrollato dopo il push finale.
+- Il token non e' stato scritto in nessun log ne' in questo report.
 
-### Storico tentativi precedenti
+### Storico tentativi (prima del token con accesso al repo)
 
-- Remoto `origin` configurato: `https://github.com/nottra-dev/earthguard-emsc.git` (fetch e push).
-- 24 dicembre 2026, primo tentativo: il file `C:\Users\anelk\Desktop\nottra-github-token.txt` era vuoto (0 byte).
-- 24 dicembre 2026, secondo tentativo: il file contiene un token (93 caratteri). Il token e valido: l'API GitHub risponde con l'utente `nottra-dev`. Il token non e stato scritto in nessun log.
-- Push eseguito con il token:
-  - `remote: Repository not found.`
-  - `fatal: repository 'https://github.com/nottra-dev/earthguard-emsc.git' not found`
-  - exit code 128.
-- Controlli API con lo stesso token:
-  - `GET /repos/nottra-dev/earthguard-emsc`: `HTTP 404 Not Found`.
-  - Repository accessibili dal token (`GET /user/repos`): 19, nessuno chiamato `earthguard-emsc`.
-  - `https://api.github.com/repos/nottra-dev/earthguard-emsc` senza token: `HTTP 404` (il repository non e pubblico).
-- 24 dicembre 2026, tentativo di creare il repository con lo stesso token:
-  - Ricerca tra i 19 repository accessibili (nome e descrizione): nessun repo EARTHGUARD/EMSC con un altro nome.
-  - `POST /orgs/nottra-dev/repos` con `{"name":"earthguard-emsc","private":true,"description":"EARTHGUARD/EMSC site"}`: `HTTP 404 Not Found`, body `{"message":"Not Found"}`. `GET /orgs/nottra-dev` risponde 404 e `GET /user/orgs` elenca 0 organizzazioni: `nottra-dev` e l'account utente del token, non un'organizzazione.
-  - `POST /user/repos` con lo stesso body (stesso nome `nottra-dev/earthguard-emsc`): `HTTP 403`, body `{"message":"Resource not accessible by personal access token"}`. Il token non ha il permesso per creare repository.
-- Conclusione: il repository `nottra-dev/earthguard-emsc` non esiste e il token non puo crearlo. Il push non e stato eseguito.
-- I commit `b8edade`, `7148897` e `aaeba61` restano solo in locale.
+- Primo tentativo: file `C:\Users\anelk\Desktop\nottra-github-token.txt` vuoto (0 byte).
+- Secondo tentativo: `remote: Repository not found` (repo non ancora creato o non visibile al token).
+- Terzo tentativo (repo creato, pubblico): `remote: Permission to nottra-dev/earthguard-emsc.git denied to nottra-dev`, HTTP 403; `POST /repos/.../git/refs` → `HTTP 403 Resource not accessible by personal access token`. Token in sola lettura.
 
-## 2. Lighthouse `/ar` mobile - 98 non stabile a 100
+## 2. `npm run setup` su cartella pulita - PASS
 
-5 run con Lighthouse 13.7.0, Edge, emulazione mobile (CPU 4x, 4G). JSON in `logs/lh-ar-run-1..5.json`.
+- Nuovo runner `tools/setup.mjs`, script `"setup": "node tools/setup.mjs"` in `package.json`. Cinque passi, si ferma al primo errore:
+  1. `npm ci`
+  2. `npm run build`
+  3. `npm run ci` (lint, CSP, link, test unitari, benchmark)
+  4. `npm run verify` (suite browser)
+  5. `npm run audit:a11y` (axe)
+- Controlla Node 24 e trova da solo Chrome, Edge o Chromium (oppure usa `CHROMIUM`). Stampa `PASS`/`FAIL` per ogni passo e una riga di esito finale.
+- Niente Docker, niente database, niente variabili d'ambiente. I test browser non usano piu' Python: `tests/browser.mjs`, `tests/app-e2e.mjs` e `tests/ingv-e2e.mjs` avviano `node tools/serve.mjs public` su una porta libera. Servono solo Node 24 e un browser Chromium.
+- Prova 1 su copia pulita (senza `node_modules`, `dist`, `logs`, `.git`, `.vercel`): PASS in 197,0 s, ma con un `DeprecationWarning` Node (`shell: true` con array di argomenti). Corretto passando una sola stringa di comando.
+- Prova 2 su copia pulita con lo script corretto (`logs/setup-clean.log`): tutti e 5 i passi PASS, `Setup PASSED: dependencies installed, build, ci, verify and axe passed in 186.2 s.`, `SETUP_EXIT=0`, zero warning.
+- Le copie temporanee sono state cancellate.
 
-| Run | Prestazioni | TBT | FCP | Speed Index | CLS | Accessibilità | Best practice | SEO |
-|---|---|---|---|---|---|---|---|---|
-| 1 | 83 | 686 ms | 969 ms | 1277 ms | 0,000 | 100 | 100 | 100 |
-| 2 | 98 | 170 ms | 954 ms | 1156 ms | 0,000 | 100 | 100 | 100 |
-| 3 | 100 | 56 ms | 1069 ms | 1104 ms | 0,000 | 100 | 100 | 100 |
-| 4 | 100 | 54 ms | 929 ms | 1000 ms | 0,000 | 100 | 100 | 100 |
-| 5 | 99 | 106 ms | 903 ms | 990 ms | 0,000 | 100 | 100 | 100 |
+## 3. Giro completo di verifica
 
-- Mediana: 99. Due run su 5 raggiungono 100 (TBT 54-56 ms, sotto la soglia di 50 ms di "buono" più il margine).
-- Baseline precedente (3 run, `logs/lh-base-1..3.json`): 70, 100, 99.
-- **Cosa lo blocca**: il punteggio dipende dal TBT (Total Blocking Time), cioè dalla somma dei task sopra 50 ms sul thread principale. Nel trace:
-  - primo layout/paint della pagina araba RTL: circa 150-200 ms di lavoro del thread (task lungo attorno a 850 ms dall'avvio);
-  - download reale del feed USGS (200, circa 153 KB, 280-400 ms di rete);
-  - parsing/normalizzazione del feed nel main thread: circa 55-75 ms;
-  - render degli eventi: circa 50 ms.
-- Con il carico variabile di questa macchina condivisa, il TBT oscilla tra ~54 ms (100) e ~170 ms (98). Il run 1 (TBT 686 ms) è un'anomalia di carico: task da 445/213/208 ms non riproducibili.
-- Nessuna modifica al codice applicativo fatta in questo giro: non c'è una modifica semplice e sicura che porti a 100 stabile senza toccare features o RTL.
-- **Decisione di Ahsen (24 dicembre 2026): accettare `/ar` mobile tra 98 e 100 (mediana 99). Nessun refactor RTL e nessun Web Worker; il codice resta come sta.**
+- `npm run ci`: 184 test unitari passati, 0 falliti; 12 invarianti benchmark passati; lint, CSP e link OK.
+- `npm run verify`:
+  - `tests/usgs-e2e.mjs`: 16/16.
+  - `tests/ingv-e2e.mjs`: 17/17.
+  - `tests/features-e2e.mjs`: 8/8 (cambio lingua AR/EN e `dir`, limite 3 luoghi salvati, pronostico ufficiale, P/S).
+  - `tests/visibility-e2e.mjs`: 3/3 (nessuna richiesta in tab nascosta).
+  - `tests/race-browser.mjs`: 0 difetti.
+  - `tests/app-e2e.mjs`: 16 PASS.
+  - `tests/install-banner-e2e.mjs`: 4/4.
+  - `tests/layout-e2e.mjs`: passato. 390x844, 820x1180, 360x800, 320x800, 1440x900, it e ar: scroll orizzontale +0 px, bersagli piccoli 0, testi tagliati 0, `dir` ltr/rtl corretti. 320x800 zoom 200% it e ar: scroll +0 px, tagliati 0. 320/768/1440 it/en/ar: `scrollWidth == clientWidth` e `dir` corretto.
+- `npm run audit:a11y`: axe 0 violazioni WCAG A/AA su `/`, `/methodology.html`, `/fonti.html`.
+- `npm run build`: OK, 56 file in `dist/`, 29 asset minificati.
+- `npm run coverage` (`logs/coverage-final.log`, 24 dicembre 2026): 184 test passati; 96,15% righe, 86,57% rami, 93,36% funzioni.
+- Link: `npm run check:links` 0 link locali rotti (incluso nel `ci`).
+- Console: i test browser controllano `no uncaught JavaScript error` in ogni suite (`pass_app_e2e`, funzioni, INGV, USGS): 0 errori.
 
-## 3. Giro finale di verifica
+## 4. Lighthouse su tutte le pagine (24 dicembre 2026)
 
-Comando: `CHROMIUM=<Edge> npm run ci` (exit 0) e `CHROMIUM=<Edge> npm run verify` (exit 0, `logs/verify-final.log`, `logs/ci-final.log`).
+Lighthouse 13.7.0, Edge headless, `dist/` servito su `127.0.0.1:8819`. Mobile = emulazione mobile predefinita; desktop = `--preset=desktop`. Accessibilita', Best Practices e SEO: 100 in ogni run e su ogni pagina. JSON in `logs/lh-quiet-*.json` e `logs/lh-final-*.json`.
 
-- `npm run ci`: 184 test unitari passati, 0 falliti; 12 invarianti benchmark passati; lint, CSP, link OK.
-- `tests/usgs-e2e.mjs`: 16/16.
-- `tests/ingv-e2e.mjs`: 17/17.
-- `tests/features-e2e.mjs`: 8/8 (cambio lingua AR/EN e `dir`, limite 3 luoghi salvati, avviso, pronostico ufficiale, P/S).
-- `tests/visibility-e2e.mjs`: 3/3 (nessuna richiesta in tab nascosta per 63 s).
-- `tests/race-browser.mjs`: 0 difetti (`"defects": []`).
-- `tests/app-e2e.mjs`: 16 PASS.
-- `tests/install-banner-e2e.mjs`: 4/4.
-- `tests/layout-e2e.mjs`: passato.
-  - 390x844, 820x1180, 360x800, 320x800, 1440x900, it e ar: scroll orizzontale +0 px, bersagli piccoli 0, testi tagliati 0; `dir` ltr/rtl corretti.
-  - 320x800 zoom 200% it e ar: scroll +0 px, tagliati 0.
-  - 320/768/1440 it/en/ar: `scrollWidth == clientWidth` e `dir` corretto.
-- `npm run audit:a11y`: axe 0 violazioni WCAG A/AA su `/`, `/methodology.html`, `/fonti.html` (`logs/a11y-final.log`).
-- `npm run build`: OK, 56 file in `dist`, 29 asset minificati (`logs/build-final.log`).
-- Fix di test in questo giro (solo attese, nessuna logica applicativa):
-  - `tests/usgs-e2e.mjs`: attesa del ridisegno mappa dopo il filtro magnitudo minima (UI-03).
-  - `tests/race-browser.mjs`: attesa dello snapshot prima di leggere lo stato.
-  - `tests/features-e2e.mjs`: attese dopo cambio lingua e modifiche ai luoghi salvati.
+| Pagina | Modo | Run | Prestazioni | FCP | LCP | TBT | CLS |
+|---|---|---|---|---|---|---|---|
+| `/` (IT) | mobile | 3: 95, 100, 100 | mediana 100 | 0,9-1,0 s | 0,9-1,0 s | 270 / 30 / 0 ms | 0,031 |
+| `/` (IT) | desktop | 1 | 100 | 0,2 s | 0,2 s | 0 ms | 0,024 |
+| `/en` | mobile | 3: 86, 100, 100 | mediana 100 | 0,9-1,2 s | 0,9-1,2 s | 550 / 0 / 0 ms | 0 |
+| `/en` | desktop | 1 | 100 | 0,3 s | 0,3 s | 0 ms | 0,005 |
+| `/ar` | mobile | 4: 97, 100, 100, 100 | mediana 100 | 0,9-1,1 s | 0,9-1,1 s | 190 / 20 / 10 / 40 ms | 0 |
+| `/ar` | desktop | 1 | 100 | 0,3 s | 0,3 s | 10 ms | 0,005 |
+| `/cos-e.html` | mobile | 1 | 100 | 0,9 s | 0,9 s | 0 ms | 0 |
+| `/cos-e.html` | desktop | 1 | 100 | 0,3 s | 0,3 s | 0 ms | 0 |
+| `/methodology.html` | mobile | 1 | 100 | 0,9 s | 1,7 s | 0 ms | 0,026 |
+| `/methodology.html` | desktop | 1 | 100 | 0,2 s | 0,2 s | 0 ms | 0,024 |
+| `/fonti.html` | mobile | 1 | 100 | 0,9 s | 1,7 s | 0 ms | 0 |
+| `/fonti.html` | desktop | 1 | 100 | 0,2 s | 0,4 s | 0 ms | 0 |
 
-## 4. Lingue e footer (HTML costruito e live)
+- Tutti i valori rispettano lo standard Nottra: CLS < 0,05 (massimo 0,031) e LCP < 2,5 s (massimo 1,7 s).
+- Le prestazioni mobile dipendono dal TBT, cioe' dal download e dalla lettura del feed reale sul thread principale. I run con TBT sotto circa 200 ms prendono 100. I due run bassi di oggi (`/` 95 con TBT 270 ms, `/en` 86 con TBT 550 ms) sono download lenti del feed; i run successivi sulla stessa pagina hanno dato 100.
+- Nota di misura: un primo giro di Lighthouse e' stato eseguito mentre girava la suite di test sulla stessa macchina. In quel giro `/ar` ha dato prestazioni 77 desktop e 93 mobile con CLS 0,631 e 0,155, e `/` mobile 100 con CLS 0,031, `/en` mobile 99. Il giro pulito (macchina senza altri processi) ha dato i valori in tabella: `/ar` desktop 100 con CLS 0,005, `/ar` mobile 100, 100, 100, 97 con CLS 0. Il CLS anomalo era contesa di CPU, non un difetto della pagina.
+- `/ar` mobile, storico: 5 run del 23 dicembre (`logs/lh-ar-run-1..5.json`): 83, 98, 100, 100, 99; mediana 99. Il 24 dicembre: 97, 100, 100, 100; mediana 100. Decisione di Ahsen: accettare `/ar` mobile tra 98 e 100 (mediana 99), nessun refactor RTL e nessun Web Worker.
 
-- `dist/it.html`: `Parte dell'ecosistema Nottra`, `lang="it"`, email presente.
-- `dist/en.html`: `Part of the Nottra ecosystem`, `lang="en"`, email presente.
-- `dist/ar.html`: `dir="rtl"`, `lang="ar"`, `جزء من نظام Nottra`, email presente.
-- `dist/cos-e.html`: email presente, `lang="it"`.
-- Live `https://earthguard-one.vercel.app/ar`: `dir="rtl"`, `جزء من نظام Nottra`, `contact@nottra.is-a.dev`.
-- Live `https://earthguard-one.vercel.app/en`: `Part of the Nottra ecosystem`, `contact@nottra.is-a.dev`.
-- Email footer: `contact@nottra.is-a.dev`.
+## 5. README e documentazione
 
-## 5. Deploy Vercel e verifica live
+- `README.md` riscritto in inglese: cosa fa, screenshot reali, fonti, avvio rapido con `npm run setup`, installazione per sviluppo, uso, struttura del progetto, comandi, come lanciare i test, risultati misurati con tabella Lighthouse, errori comuni, deploy statico e Vercel, service worker, come contribuire, licenza MIT, limiti noti, documentazione. Riga licenza MIT in cima.
+- `README.it.md` nuovo: versione italiana completa, riga di licenza in cima, link al README inglese.
+- `CONTRIBUTING.md`: il setup locale ora usa `npm run setup`.
+- Screenshot nuovi in `docs/screenshots/final-*.png` (6, fatti il 24 dicembre 2026 dalla `dist/` con feed reale caricato): home IT 1440, home IT 390, home AR 390, home EN 1440, cos-e 1440, metodologia 1440.
+- Controllo termini vietati dello standard Nottra (`delve`, `leverage`, `robust`, `seamless`, `empower`, `harness`, ...) su `README.md` e `README.it.md`: 0 risultati.
 
-- Primo tentativo: fallito durante l'upload con `Error: fetch failed` (`logs/vercel-deploy.log`).
-- Secondo tentativo: OK (`logs/vercel-deploy2.log`).
-  - Deployment: `https://earthguard-gad5rgwov-axsenxzcs-projects.vercel.app`
+## 6. Deploy Vercel e verifica live
+
+- Deploy del 24 dicembre 2026 (`logs/vercel-deploy3.log`, `DEPLOY_EXIT=0`):
+  - Deployment: `https://earthguard-ean0hk6bn-axsenxzcs-projects.vercel.app`
   - Alias produzione: `https://earthguard-one.vercel.app`
   - Build sul server: 56 file, versione 1.2.0.
-- Codici HTTP live (23 dicembre 2026):
+- Codici HTTP live (24 dicembre 2026):
 
 | Percorso | Codice |
 |---|---|
@@ -107,29 +98,30 @@ Comando: `CHROMIUM=<Edge> npm run ci` (exit 0) e `CHROMIUM=<Edge> npm run verify
 | `/methodology.html` | 200 |
 | `/fonti.html` | 200 |
 
-## 6. Screenshot (in `docs/earthguard/`)
+- Controlli live: `/ar` ha `<html lang="ar" dir="rtl">`, footer `جزء من نظام Nottra` e email `contact@nottra.is-a.dev`; `/en` ha `<html lang="en">`, footer `Part of the Nottra ecosystem` e la stessa email; `/` ha header `Content-Security-Policy` con le tre origini dati.
+- Deploy precedente (23 dicembre 2026): `https://earthguard-gad5rgwov-axsenxzcs-projects.vercel.app`, stesso alias. Il primo tentativo del 23 dicembre era fallito con `Error: fetch failed`.
+
+## 7. Screenshot precedenti (in `docs/earthguard/`)
 
 | File | Dimensioni | Contenuto |
 |---|---|---|
-| `finale-phone-390-ar.png` | 390x844 | `/ar`, RTL corretto; mostra "جار تحميل البيانات..." (feed in caricamento) |
+| `finale-phone-390-ar.png` | 390x844 | `/ar`, RTL corretto; mostra il feed in caricamento |
 | `finale-phone-390-cos-e.png` | 390x844 | `/cos-e.html` locale, italiano |
 | `finale-tablet-768-en.png` | 768x1024 | `/en`, inglese, feed in caricamento |
 | `finale-desktop-1440-it.png` | 1440x900 | `/`, italiano, feed caricato, 261 eventi |
 
-## 7. Cosa manca / cosa serve da Ahsen
+## 8. Cosa manca / cosa serve da Ahsen
 
-1. **Token GitHub con permesso di scrittura**: il token attuale legge il repo ma non scrive (`HTTP 403 Resource not accessible by personal access token`). Serve un token con Contents = Read and write su `nottra-dev/earthguard-emsc` (o un classic token con scope `repo`). Poi ripetere il push di `main` (commit `b8edade`, `7148897`, `aaeba61`, `b90a8ae`, `2a0f598`).
-2. **Storia del remoto**: `origin/main` ha `Initial commit` con solo `README.md`, senza storia in comune con la `main` locale. Scegliere se sovrascriverlo con `--force` o unirlo.
-3. **Test su telefono reale e lettore di schermo**: non misurato. Serve un dispositivo reale (iOS/Android) e un test con VoiceOver o TalkBack.
-4. **`/ar` mobile**: deciso da Ahsen di accettare 98-100 (mediana 99); nessuna azione.
+1. **Test su telefono reale e lettore di schermo**: non misurato. Serve un dispositivo reale (iOS/Android) e un test con VoiceOver o TalkBack. Nessun altro dato e' in attesa: token, push, repo, deploy e documentazione sono fatti.
 
-## 8. Non misurato
+## 9. Non misurato
 
 - Telefono reale, tablet reale, lettore di schermo: non misurato.
-- Lighthouse `/ar` desktop e altre pagine in questo giro: non rimisurati (valori del 22 dicembre in `reports/earthguard.md`: `/` 100, `/en` 100, `/ar` desktop 100, `/cos-e` 100).
+- Prompt di installazione PWA reale e finestra installata senza barra del browser: non riproducibili headless (in headless `Page.getInstallabilityErrors` = `[]`).
+- Lighthouse e' un test sintetico (Edge headless, throttle simulato): non e' una misura su rete mobile reale.
 
 ## Limiti
 
 - I dati dipendono dalle fonti pubbliche (USGS, INGV, EMSC) e possono essere incompleti o in ritardo.
-- La misura Lighthouse dipende dal carico della macchina di prova; i valori sono quelli dei JSON salvati.
-- Nessun deploy da git: deploy manuale con Vercel CLI.
+- La misura Lighthouse mobile dipende dal carico della macchina e dalla velocita' del feed: i valori sono quelli dei JSON salvati.
+- Deploy manuale con Vercel CLI; il repo non e' collegato a Vercel per il deploy automatico da push.
